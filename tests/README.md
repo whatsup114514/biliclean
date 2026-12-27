@@ -4,7 +4,7 @@
 
 最终结论、环境、缺陷记录与残余风险见 [`docs/QA-REPORT.md`](../docs/QA-REPORT.md)。
 
-当前验收目标版本：**v1.0.4**（`helpers/extension-files.mjs` 的 `EXPECTED_VERSION` / `EXPECTED_ZIP_NAME`；包含首页 feed 布局回归、首屏自动补齐、右侧固定游戏广告图标回归、信息流混入推荐直播卡回归）。v1.0.0 / v1.0.1 / v1.0.2 / v1.0.3 的验收结果见 QA 报告历史部分；v1.0.0、v1.0.1、v1.0.2、v1.0.3 zip 均保留在 `fixtures/baselines/` 作 known-bad 回归证明。
+当前验收目标版本：**v1.0.5**（`helpers/extension-files.mjs` 的 `EXPECTED_VERSION` / `EXPECTED_ZIP_NAME`；包含首页 feed 布局回归、首屏自动补齐、右侧固定游戏广告图标回归、信息流混入推荐直播卡回归、换一换 head 组揭卡回归）。v1.0.0 / v1.0.1 / v1.0.2 / v1.0.3 / v1.0.4 的验收结果见 QA 报告历史部分；v1.0.0～v1.0.4 zip 均保留在 `fixtures/baselines/` 作 known-bad 回归证明。
 
 ## 1. 运行
 
@@ -22,7 +22,7 @@ npm run test:list           # 打印测试清单
 
 - 每条用例使用 Node 22 内置 `node:test`。`npm test` 由 `run-all.mjs` 顺序执行 `unit/*.test.mjs` 与 `e2e/*.test.mjs`，把 TAP 输出写到 `tests/artifacts/last-run-unit.tap`、`last-run-e2e.tap`，并在末尾汇总 tests/pass/fail/skipped。
 - 若 `extension/manifest.json` 尚不存在，`npm test` 以退出码 2 明确失败（不会把缺扩展当成通过）。`test:selftest` 可在扩展未就绪时单独运行。
-- `tests/unit/deliverables.test.mjs` 中与 README、QA 报告、`dist/BiliClean-v1.0.4.zip` 有关的用例在文件未交付时 **SKIP** 并打印原因；交付后会自动变成真实检查（zip 会实际解压并用 Edge 加载）。旧版本 zip 不会代替当前版本通过检查。
+- `tests/unit/deliverables.test.mjs` 中与 README、QA 报告、`dist/BiliClean-v1.0.5.zip` 有关的用例在文件未交付时 **SKIP** 并打印原因；交付后会自动变成真实检查（zip 会实际解压并用 Edge 加载）。旧版本 zip 不会代替当前版本通过检查。
 - 截图与 TAP 日志输出到 `tests/artifacts/`。`artifacts/e2e/` 的关键证据：`home-after.png`、`search-after.png`、`video-after.png`、`popup-light.png`、`popup-dark.png`、`popup-focus.png`。
 - 验收测试完全离线：页面请求由 Playwright `context.route` 用本地脱敏夹具应答；任何除夹具之外的 http(s)/ws 请求会被记录并在用例中断言为空。另提供**可选、不参与 `npm test`** 的只读 live 诊断脚本（`selftest/live-home-probe.mjs`，仅用于采集线上 CSS 规则/复现线索；报告见 `fixtures/BILIBILI-LIVE-EVIDENCE.md`）。
 
@@ -39,10 +39,11 @@ npm run test:list           # 打印测试清单
 | `unit/toggles.test.mjs` | 通过 `chrome.storage.sync` 的 `settings` 直接改设置（即 storage.onChanged 路径）：四分类独立开关、总开关全恢复并清零、重开保留分类状态、关闭/开启时新节点、互不影响的分类 |
 | `unit/spa.test.mjs` | 延迟插入广告卡→隐藏且计数更新；移除→计数回落；Vue 风格整列表/单卡重渲染、整 `#app` 重渲染；`pushState` 首页→视频、`popstate` 回首页、`replaceState`；关闭分类/总开关时插入的新广告不被隐藏，重开后补处理；重复注入 content scripts 不双观察/双计数 |
 | `unit/popup.test.mjs` | 真实 popup HTML/CSS/JS 在 jsdom + chrome-extension:// 下：品牌/中文/版本、5 个原生 checkbox `role=switch` 的 testid/可访问名称/键盘可聚焦/默认全开、状态文案与分类计数（含 `stats-list` 用户可见）、点击四个分类开关与总开关后 storage/popup/页面三者同步、重新打开 popup 反映持久化、BILICLEAN_COUNT 实时刷新、非 B 站文案与设置仍可调、内容脚本不可达的“刷新”提示、popup 不请求外部资源 |
-| `unit/deliverables.test.mjs` | 交付物检查：README 必须包含安装（chrome://extensions → 开发者模式 → 加载已解压的扩展程序）、使用、范围/限制、隐私、测试方法；QA 报告与实现笔记存在；`dist/BiliClean-v1.0.4.zip`（按 `EXPECTED_ZIP_NAME`）含完整 MV3 扩展、manifest.version 为 `EXPECTED_VERSION`、引用文件齐全、解压后能被 Edge 加载并过滤首页（缺交付物时 SKIP） |
+| `unit/deliverables.test.mjs` | 交付物检查：README 必须包含安装（chrome://extensions → 开发者模式 → 加载已解压的扩展程序）、使用、范围/限制、隐私、测试方法；QA 报告与实现笔记存在；`dist/BiliClean-v1.0.5.zip`（按 `EXPECTED_ZIP_NAME`）含完整 MV3 扩展、manifest.version 为 `EXPECTED_VERSION`、引用文件齐全、解压后能被 Edge 加载并过滤首页（缺交付物时 SKIP） |
 | `unit/autofill-fixtures.test.mjs` | **v1.0.2 首屏补齐夹具自检**：`autofill-4col`（swipe + 8 个直接 `.bili-video-card` 槽：6 正常+2 广告徽标 + anchor）、`autofill-5col`（10 槽：8+2）、`autofill-short-4col`（6 正常、0 广告）、`autofill-4col-noanchor`；剧本 `autofill.js` 只在 scroll 且 anchor 在视口时为有限批次队列 append、无自带 timer/滚动、支持 stall 与「换一换」重置；`autofill.css` 的 600px above-fold 把 anchor 放到 800px 视口下方 |
 | `unit/fixed-ad-fixtures.test.mjs` | **v1.0.3 固定游戏广告图标夹具自检**：`fixed-ad.html` 真实链 `.palette-button-outer.palette-feed4 > .palette-button-inner > .palette-button-wrap > .fixed-card.is-bottom > .btn-ad(38px) + .line + .palette-button-adcard.pop-ad`、body 级 `.adcard` portal（pointer-events:none）及 `.palette-button-adcard.is-bottom`、正常 `.watchlater-pip-button`/`.flexible-roll-btn`/`.feed-roll-btn`、palette 外普通 `.btn-ad`/`.fixed-card`；`fixed-ad.js` 仅记录 `window.open`/click，无外链图/脚本 |
 | `unit/inline-live-fixtures.test.mjs` | **v1.0.4 信息流推荐直播夹具自检**：两个真实形状 `.container.is-version8 > .bili-feed-card > .bili-live-card.is-rcmd.enable-no-interest`（含 wrap/image--link[href*=live.bilibili.com]/living__text 直播中/tit/v-inline-live-player，无 `.bili-video-card`）；普通直卡、包裹普通 `.bili-video-card` 的 `bili-feed-card`、标题含“直播中”且链接 live 域名的普通视频卡、grid 内非 `.is-rcmd` live、独立正在直播区 live 守卫；`autofill-inline-live` 6 正常+1 广告+1 live + anchor/loader，autofill 计数只认已加载可见 `.bili-video-card` |
+| `unit/roll-head-fixtures.test.mjs` | **v1.0.5 换一换 head 组夹具自检**：`roll-head.html` 20 子项（swipe+10 direct `.feed-card`+8 old P `.bili-feed-card`+anchor），layout CSS 的真实 nth-of-type(n+9)/(n+12) 规则；初始 10 normal；swapA 1 login+6 visible normal+3 hidden normal；swapB 7 visible normal+hidden ad+2 hidden normal；`roll-head-5col` 24 子项（12 feed-card+10 P）、初始 12 normal、swap 1 login+9 visible+2 hidden；`roll-head-autofill` 10 head（2 登录+5 normal+#8 hidden normal+1 hidden login+1 hidden skeleton）+swipe+anchor 无 P、autofill loader；roll.js 只换 direct feed-card（不 wipe grid），支持 swap/rerender |
 | `selftest/harness-selftest.test.mjs` | 仅验证 harness：用一个**合成** MV3 扩展证明 jsdom document_start 注入、popup↔tab 消息、storage 持久化路径工作。结果不代表 BiliClean |
 
 ### 2.2 e2e（Microsoft Edge headless + unpacked 扩展）
@@ -55,8 +56,9 @@ npm run test:list           # 打印测试清单
 | `e2e/autofill.test.mjs` | **v1.0.2 首屏自动补齐（11 条）**：4列 @1280 初始可见6 → 自动补到 **恰 8**（batches=1，2正常+1广告）；5列 @1440 8→**10**（target=列数×2）；`scrollY`/`maxScrollY` 始终 0；anchor 只在尝试中临时 inline 变形，完成后 position static / transform none / inline style 空 / 回到折下；已足够（promoVideos off 8 可见）不补、再开→6→补；banners off 不补→on补；master off 的 short 夹具（真实只有6可见）不补→on补；非首页路径同 DOM 不补；home pushState→/video 不补、history.back→home 再补；无 anchor 无 scroll 事件/无补齐/静默（exhausted）；stall（anchor 在但 loader 永不返回）最多 3 次尝试×2 scroll=6 事件后静默、anchor 恢复；`换一换` 重置为 6 后再次补到 8、再停；known-bad v1.0.1 基线 proof：visible=6、2.6s 后仍 6、batches=0，手工把 anchor transform 进视口+scroll 才到 8 |
 | `e2e/fixed-ad.test.mjs` | **v1.0.3 首页右侧固定游戏广告图标（5 条）**：默认 `.fixed-card` display:none/rect0（整 wrapper 隐藏、不占位）、`.btn-ad`/`img`/`.line`/`.pop-ad` 全不可见、portal `.palette-button-adcard` 隐藏；hiddenRoots 恰 `#qa-fixed-card` + `#qa-adcard-portal-card`（pageAds 2，嵌套不重复计）；`.adcard` 仍 pointer-events:none；全视口 8px `elementFromPoint` 采样无广告命中；五个正常控件（watchlater/flexible-roll/feed-roll/无关 btn-ad/无关 fixed-card）可见、真实点击记录且不触发 window.open；pageAds off → btn-ad 38×38/fixed-card/pop-ad/portal 大卡全恢复，点击 icon 触发 `window.open` 1 次，再 on 隐藏且**同一坐标再点不打开**；master off/on 全恢复/再隐藏、计数 0↔2；v1.0.2 baseline proof：旧版仅隐藏两个 `palette-button-adcard`，`.fixed-card` 与 `.btn-ad` 仍可见、命中、点击触发 `window.open`（旧版必失败） |
 | `e2e/inline-live.test.mjs` | **v1.0.4 信息流推荐直播（6 条）**：两个 `.bili-feed-card > .bili-live-card.is-rcmd` 外卡 display:none/rect0、hiddenRoots 恰两外卡 `promoVideos`、inner 无单独 attr、GET_STATUS promoVideos2/total2；普通直卡、包裹普通视频的 feed-card、非 rcmd live（grid 内+独立正在直播区）、标题含“直播中”且带 live 链接的普通视频卡全保留且无 hidden attr；promoVideos off/on 与 master off/on 全恢复/再隐藏、0↔2；**auto-fill 协同**：4col 8 槽=6 normal+1 ad+1 live 隐藏后 visible6（live 不计 .bili-video-card）→ v1.0.2 自动补 1 批到恰 8、batches=1/scrollEvents=1/loadRequests=1/scrollY=0/anchor 恢复、隐藏 root 含 live 与 2 广告+swipe、计数 total4(promo3+banners1)，稳定无增长；成功后 promoVideos off→live与广告恢复 visible10、on→visible8，batches/scrollEvents 不变、无循环；v1.0.3 baseline proof：纯夹具 wrappers 可见（status promo0），协同夹具虽补到8但 wrapper 仍 block、status total3(promo2+banner1) |
+| `e2e/roll-head.test.mjs` | **v1.0.5 换一换 head 组（8 条）**：初始 4col 10 `.feed-card` 只显7 → 只揭 #8 到8（#9/#10 仍隐藏、不超揭）、旧 P 从行3 起、global visible16 不触发 autofill；点击 `.feed-roll-btn .roll-btn` 只换10个 feed-card（旧 P 节点引用仍 connected）、swapA 1 登录+6可见 normal+3隐藏 normal → 恰揭 #8/#9 到8、#10 仍隐藏、旧 P 落行3（不再顶进前两排）；再换到 swapB 7可见 normal+hidden ad(#8)+2隐藏 normal → 广告保持 hidden promoVideos 不揭，只揭 #9 到8、#10 仍隐藏、status total2(promo1+banners1)；重复点击 3 groups + rerender 新节点仍只揭最少；banners off/master off 移除 revealed、还原 nth 隐藏（visible normal 6）→ on 再揭2，pushState 离开首页清除 → back 再揭；5col（1440×900）初始10=target 不揭 → 换后 login+9可见+2隐藏 → 只揭#11 到10、#12仍隐藏，再次换回0无 revealed；head 揭尽6<8 fallback：fb-v06被揭、login/skeleton 不计不揭 → v1.0.2 autofill 1批到8（batches1/scrollEvents1/loadRequests1/scrollY0/anchor 复原、status total2=banners1+promo1、稳定无重复）；v1.0.4 baseline：initial7、换后只6个新视频、hidden3无 reveal、旧P在行2补位、status total1 |
 
-合计（v1.0.4 目标）：unit **57** 条（含 4 条 layout-fixtures、4 条 deliverables、6 条 autofill-fixtures、3 条 fixed-ad-fixtures、3 条 inline-live-fixtures）＋ e2e **48** 条（real-browser 8 + popup 7 + layout-regression 11 + autofill 11 + fixed-ad 5 + inline-live 6），共 **105** 条。实际数字与 SKIP 原因以 `npm test` 汇总及 TAP 日志为准。
+合计（v1.0.5 目标）：unit **60** 条（含 4 条 layout-fixtures、4 条 deliverables、6 条 autofill-fixtures、3 条 fixed-ad-fixtures、3 条 inline-live-fixtures、3 条 roll-head-fixtures）＋ e2e **56** 条（real-browser 8 + popup 7 + layout-regression 11 + autofill 11 + fixed-ad 5 + inline-live 6 + roll-head 8），共 **116** 条。实际数字与 SKIP 原因以 `npm test` 汇总及 TAP 日志为准。
 
 ## 3. 夹具（真实结构脱敏）
 
@@ -113,6 +115,15 @@ npm run test:list           # 打印测试清单
 - 预期（v1.0.4）：隐藏根是 `.bili-feed-card` 外层（`data-biliclean-hidden="promoVideos"`），inner live 不单独带 attr、不重复计；每 wrapper +1 promoVideos。`promoVideos:false` / 总开关关 → 两 wrapper 恢复 275×228、inner live 273×226；再开隐藏、计数 0↔2。协同夹具实测：初始 hidden roots=`autofill4-swipe(banners)`+`autofill4-ad-01`+`autofill-live-wrap-1(promoVideos)`，visible6；补后 visible8、新 ad c3 隐藏、status `total4 = promoVideos3 + banners1`；成功后 promoVideos off → visible10（已足，不再补）、on → visible8，batches 仍1、scrollEvents仍1。
 - **已知坏基线**：`fixtures/baselines/BiliClean-v1.0.3.zip`（SHA-256 `7313cbf2…1505c01c`）。v1.0.3 无 `FEED_LIVE_SELECTOR`：纯夹具两 wrapper 可见、promoVideos0；协同夹具 v1.0.3 仍会（只数 .bili-video-card）补到 8 且 live wrapper 仍 display:block，status total3 promoVideos2+banners1（漏 live）。proof 用例包含两种加载；旧版必失败。截图 `inline-live-v103-baseline.png`。
 
+### 3.5 v1.0.5 换一换 head 组揭卡夹具
+
+Lead 自测真实 Edge v1.0.4（1280，带扩展）：点击 `.feed-roll-btn .roll-btn` 后，B 站只把 `.container.is-version8 > .feed-card`（10 个直接子项）整组替换；其中 1 张登录引导卡（无 `.bili-video-card`）、6 张可见 normal、3 张被 CSS `.container .feed-card:nth-of-type(n+9){display:none}` 隐藏的 normal。旧 P 区 `.bili-feed-card` 没被替换，第一张自动顶进第二排，用户看到只有 6 个新视频。v1.0.5 在 scan 时清旧 `data-biliclean-revealed="1"`，只对 direct `.feed-card` 的 head 组按 DOM 顺序揭最少的 nth-hidden 且含已加载 normal 的 card 到 target=列数×2（CSS `> .feed-card[data-biliclean-revealed]:not([data-biliclean-hidden]) {display:block!important}`，需要 grid 仍有 `data-biliclean-feed-fixed`）；隐藏广告（data-biliclean-hidden）永不揭；不改 hidden attr、不加 promoVideos 计数。
+
+- `roll-head.html`（`https://www.bilibili.com/?qa-roll=4col`，1280×800）：grid 20 子项 = swipe + **10 direct `.feed-card`** + **8 old P `.bili-feed-card`** + anchor。`recommended-swipe` 是第一个 div → feed-card #1 是 nth-of-type 2，所以 nth(n+9) 隐藏 #8/#9/#10；初始 group0 = 10 normal（只显7→应只揭 #8 到8）。点击真实 `.feed-roll-btn .roll-btn` 由 `qa-roll.js` 只替换 10 个 direct feed-card（P 引用不动）：group1 = 登录卡(#1)+6 normal(#2–#7)+3 hidden normal(#8–#10)（应只揭 #8/#9 → 8，留 #10）；group2 = 7 visible normal(#1–#7)+hidden ad(#8，带 `.bili-video-card__info--ad`)+2 hidden normal(#9/#10)（广告被 promoVideos hidden、保留 hidden attr；应跳过 #8 只揭 #9 →8，留 #10）；再点击回 group0。`window.__qaRoll.rerender()` 用同一 group 重新建新节点，验证 MutationObserver 重扫重揭；`window.__qaRoll` 暴露 group/generation/swaps/rerenders。带 anchor+autofill.js，但 global visible >=16 → `batches=0/scrollEvents=0`（不重复 autofill）。
+- `roll-head-5col.html`（`?qa-roll=5col`，1440×900）：24 子项 = swipe + **12 feed-card** + 10 old P + anchor；nth(n+12) 隐藏 #11/#12。group0 全 normal → 可见10 = target10，不揭；group1 = 登录卡 + 9 visible normal(#2–#10) + 2 hidden normal(#11/#12) → 只揭 #11 到 target10，留 #12。换回 group0 → revealed 清空。
+- `roll-head-autofill.html`（`?qa-roll=autofill`，1280×800）：上方 `.qa-above-fold` 600px 使 anchor 在视口下；grid = swipe + **10 head feed-card**（#1 登录、#2–#6 共5 normal、#7 登录、#8 隐藏 normal、#9 隐藏登录、#10 隐藏 skeleton[.bili-video-card 无标题]）+ anchor，无 P。揭 #8 后 head 可见已加载 normal=6<8（登录/无标题/skeleton 不计、不可揭）→ v1.0.2 autofill 才启动，1 批=2 normal+1 ad → 可见8；batches1、scrollEvents1、loadRequests1、scrollY0、anchor 复原、status total2=banners1+promoVideos1。`autofill.js` 的计数仍只认可见已加载 `.bili-video-card`。
+- **已知坏基线**：`fixtures/baselines/BiliClean-v1.0.4.zip`（SHA-256 `32ad678484e940eb8769f69811842b5c33f96edf44d308115fd69807e1636e55`）。v1.0.4 无 reveal：初始头组只显7；换一换后只显6个新 normal，3个 nth-hidden 仍 display:none，old P 在 row2 补位 → 必失败。截图 `roll-head-v104-baseline.png`。
+
 ## 4. Harness 结构
 
 - `helpers/extension-files.mjs`：读取真实 manifest/content_scripts，匹配 URL（Chrome match pattern），不复制源码；常量 `EXTENSION_DIR`、默认设置。
@@ -123,7 +134,7 @@ npm run test:list           # 打印测试清单
 - `helpers/e2e-harness.mjs`：Edge `launchPersistentContext`（`--disable-extensions-except` + `--load-extension` + headless）、夹具路由与请求日志、SW 获取、tab/status 读取、真实 DOM 可见性/矩形、页面错误收集、截图目录等。
 - `helpers/cdp-popup.mjs`：`chrome.action.openPopup()` 打开的**真实** popup 不是 Playwright Page；用 browser-level CDP `Target.attachToTarget`（非 flatten）+ `Target.sendMessageToTarget` 驱动，`Runtime.evaluate` 读取 DOM，`Input.dispatchMouseEvent`/`Input.dispatchKeyEvent` 做真实鼠标/键盘输入，`Page.captureScreenshot`/`Emulation.setEmulatedMedia` 做截图与深浅色验证。
 - `helpers/layout.mjs`：v1.0.1 布局几何测量与不变量断言（可见直接子项按列数分行、同行 top 一致、列左缘/列宽、行 gap=20、横向溢出、与无扩展基线逐项比对）。
-- `helpers/e2e-harness.mjs` 的夹具路由还提供 `https://www.bilibili.com/qa-layout-{4col,5col,hydrate}.html`（及 `example.com` 同路径作为无扩展基线）与 `/qa-layout.css`；另按上节 query 提供 `autofill-*.html`（含 `?qa-autofill=inline-live`）、`/qa-autofill.css`、`/qa-autofill.js` 与非首页路径的 autofill 夹具；`/?qa-fixed-ad=1` → `fixed-ad.html` + `/qa-fixed-ad.{css,js}`；`/?qa-inline-live=1` → `inline-live.html` + `/qa-inline-live.css`。
+- `helpers/e2e-harness.mjs` 的夹具路由还提供 `https://www.bilibili.com/qa-layout-{4col,5col,hydrate}.html`（及 `example.com` 同路径作为无扩展基线）与 `/qa-layout.css`；另按上节 query 提供 `autofill-*.html`（含 `?qa-autofill=inline-live`）、`/qa-autofill.css`、`/qa-autofill.js` 与非首页路径的 autofill 夹具；`/?qa-fixed-ad=1` → `fixed-ad.html` + `/qa-fixed-ad.{css,js}`；`/?qa-inline-live=1` → `inline-live.html` + `/qa-inline-live.css`；`/?qa-roll={4col,5col,autofill}` → `roll-head*.html` + `/qa-roll.{css,js}`。
 - `selftest/probe-*.mjs`：排查 harness 的手工探针（非验收断言），保留作可复现记录；`selftest/synthetic-extension/` 是只用于 harness 自检的合成扩展。
 - `selftest/live-home-probe.mjs`（**可选、需网络、不参与 npm test**）：只读打开公开首页，报告指定 viewport 下真实容器直接子项类名、grid 列、computed margin/top，并可 `--extension` 观察加载扩展后的情况；`selftest/probe-layout.mjs [--old|--new]` 可手工在坏基线与当前扩展上跑布局夹具；`selftest/generate-layout-fixtures.mjs` 是夹具生成脚本。
 
@@ -138,10 +149,11 @@ npm run test:list           # 打印测试清单
 - 布局夹具把直接卡片高度统一为 228px、只保留 CSS 规则相关节点；不测真实图片懒加载、卡片内部高度差异、滚动后的 header 行为；行 top/列宽/行 gap 在夹具内是确定性的。
 - 自动补齐夹具的“网络”是本地 30ms append，不是真实 B 站 API；批次固定 3 张（2 正常+1 广告）、共 3 批。它忠实模拟了「只有 anchor 在视口 + scroll 事件才加载」「初始滚动位置 0」「anchor 在折下」「换一换产生新节点」这些可观察前提，但不代表线上所有加载形态/列数/登录态广告数；线上 6 卡场景未由 QA 复现（builder/lead 的 live 观察见 QA 报告残余风险）。目标列数×2 由 builder 实现；5 列 10 由 `autofill-5col` 单独验证。
 - v1.0.4 的推荐直播夹具是依据 lead 的公开 live 抓取重建的脱敏结构（不是 QA 独立 live 复现）；纯夹具没有 `.recommended-swipe`，因此只测 v1.0.4 隐藏/恢复/计数与守卫；协同夹具把 1 个 live 外卡混入首屏作为第 8 槽。夹具中的非推荐 live、标题含直播中的普通卡、live 链接普通卡是刻意负例；实际线上不同登录态/实验组可能出现不同 DOM/卡片结构，见 QA 报告残余风险。
+- v1.0.5 的换一换夹具以 layout-bilibili.css 的真实 nth-of-type(n+9)/(n+12) CSS 决定可见性，初始 `recommended-swipe` 第一个 div 用于还原 live 中 feed-card 的 nth-of-type 偏移；夹具把 4col 的 10 个 head feed-card / 5col 的 12 个视为固定，再按 lead 抓到的换后结构（1 登录+6 可见+3 hidden 等）建模。真实线上 head 数量/登录卡位置/隐藏数量可能不同；本套件不验证 live 登录态下的实际点击（由 lead/builder 自测）。
 
 ## 5. 失败排查
 
 1. 先看 `tests/artifacts/last-run-*.tap` 中失败的 subtest 与错误栈；`npm run test:unit -- --test-name-pattern="..."` 或 `node --test --test-concurrency=1 --test-name-pattern="关键字" e2e/popup.test.mjs` 可单独复跑。
 2. E2E 需要 Edge 路径可执行；如不在默认路径，设置环境变量 `BILICLEAN_EDGE`。
-3. 若扩展文件刚更新，重新 `npm test`；`unit/deliverables` 的 SKIP 会在 `README.md`、`docs/QA-REPORT.md`、`dist/BiliClean-v1.0.4.zip` 出现后自动启用。若版本升级，请同时改 `helpers/extension-files.mjs` 的 `EXPECTED_VERSION` / `EXPECTED_ZIP_NAME`（静态、popup、e2e 与交付检查都引用它）。
+3. 若扩展文件刚更新，重新 `npm test`；`unit/deliverables` 的 SKIP 会在 `README.md`、`docs/QA-REPORT.md`、`dist/BiliClean-v1.0.5.zip` 出现后自动启用。若版本升级，请同时改 `helpers/extension-files.mjs` 的 `EXPECTED_VERSION` / `EXPECTED_ZIP_NAME`（静态、popup、e2e 与交付检查都引用它）。
 4. 不要把 `selftest/` 的通过当成产品通过，也不要把 SKIP 当成 PASS。

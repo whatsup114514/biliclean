@@ -1,0 +1,58 @@
+/*
+ * v1.0.5 "换一换 only refreshes 6 videos" fixture extras.
+ * Uses layout-bilibili.css for the real grid geometry and the Bilibili
+ * nth-of-type hiding rules:
+ *   4-col (<1400): .container .feed-card:nth-of-type(n+9) {display:none}
+ *   5-col (>=1400): .container .feed-card:nth-of-type(n+12) {display:none}
+ * With .recommended-swipe as the first div child, feed-card #1 is nth-of-type 2:
+ * exactly the last 3 of 10 (4-col) / last 2 of 12 (5-col) feed-cards are hidden.
+ * Everything else (rolling button, login/skeleton cards) is synthetic.
+ */
+.qa-roll-bar { padding: 12px 60px 0; }
+.qa-roll-bar h1 { margin: 0 0 4px; font-size: 19px; line-height: 1.35; }
+.qa-roll-bar p { margin: 0; color: #61666d; font-size: 12px; line-height: 1.6; }
+.qa-roll-controls { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.feed-roll-btn { display: inline-flex; }
+.feed-roll-btn .roll-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid #00aeec;
+  border-radius: 18px;
+  background: #e6f7ff;
+  color: #0066aa;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+  z-index: 5;
+}
+.feed-roll-btn .roll-btn:hover { background: #d3f1ff; }
+.qa-roll-generation { color: #61666d; font-size: 12px; }
+
+/* A login guide card is a .feed-card without any .bili-video-card child. */
+.qa-login-guide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  text-align: center;
+  color: #61666d;
+  border-radius: 8px;
+  background: #f7f9fc;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.qa-login-guide .qa-login-title { color: #18191c; font-size: 15px; font-weight: 600; }
+.qa-login-guide .qa-login-btn { display: inline-block; padding: 4px 14px; border-radius: 999px; background: #00aeec; color: #fff; font-size: 12px; }
+
+/* A not-yet-loaded placeholder: .bili-video-card but no title / text / img alt. */
+.qa-skeleton-card { display: block; width: 100%; height: 100%; padding: 8px; overflow: hidden; }
+.qa-skeleton-card .bili-video-card__skeleton { display: block; width: 100%; height: 100%; min-height: 180px; border-radius: 6px; background: #e9edf2; }

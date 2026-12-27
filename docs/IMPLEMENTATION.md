@@ -1,6 +1,6 @@
-# BiliClean · 哔哩净化 — 实现笔记（v1.0.4）
+# BiliClean · 哔哩净化 — 实现笔记（v1.0.5）
 
-日期：2026-12-27（v1.0.4 信息流直播推荐卡修复；v1.0.3 固定广告图标修复；v1.0.2 首屏自动补齐；v1.0.1 布局修复于 2026-12-26）  
+日期：2026-12-27（v1.0.5 换一换/head 组补齐；v1.0.4 信息流直播推荐卡修复；v1.0.3 固定广告图标修复；v1.0.2 首屏自动补齐；v1.0.1 布局修复于 2026-12-26）  
 实现目录：`extension/`（唯一可加载目录）  
 本文件由 builder 维护，记录实现接口、判定规则、验证证据与已知限制。面向用户的安装/使用说明见根目录 `README.md`（由 lead 整合）。
 
@@ -12,11 +12,13 @@
 
 > **v1.0.4 变更摘要**：首页主推荐网格 `.container.is-version8` 中会混入 `.bili-feed-card > .bili-live-card.is-rcmd`（没有 `.bili-video-card`）；v1.0.3 的 `promoVideos` 只覆盖视频卡/广告标记，漏掉了它。v1.0.4 在 `promoVideos` 下新增明确结构规则 `FEED_LIVE_SELECTOR = '.container.is-version8 .bili-feed-card > .bili-live-card.is-rcmd'`，用 `findHideTarget(liveCard)` 隐藏整个 `.bili-feed-card`（或 `.feed-card`）外层；独立区域的普通 `.bili-live-card` 保持不变。不按“直播中”文字或 live.bilibili.com 链接判定；不新增设置键/消息；v1.0.2 首屏自动补齐只统计 `.bili-video-card`，不受影响。popup 仅将 `promoVideos` 描述更新为“带广告标记的视频、推荐卡片与混入信息流的直播”。版本号同步为 1.0.4。
 
+> **v1.0.5 变更摘要**：修复点击首页“换一换”后只看到 6 个新视频（4 列应 8 个）——B 站用 `nth-of-type` CSS 把部分已加载的 `.feed-card`（head 推荐组）设为 `display:none`，隐藏轮播后没有放开，旧 `.bili-feed-card` P 项被顶进前两排。新增 content.js `applyHeadRevealHints()` + `data-biliclean-revealed="1"` 属性（仅 direct `.container.is-version8 > .feed-card`）+ CSS 揭示规则：每次 scan 先清旧标记，统计 head 组内可见已加载正常 `.bili-video-card`，不足 `列数×2` 时按 DOM 顺序只揭示被 B 站 CSS 隐藏的最小数量（跳过 `[data-biliclean-hidden]` 广告卡），达到目标即停；每次 scan 自动重算，换一换替换整组后无需 click 监听。揭示只改显示、不改隐藏计数/消息/默认设置；v1.0.2 全局 autofill 仍只统计全局可见已加载 `.bili-video-card`，揭示后再决定是否需要 load-more。版本号同步为 1.0.5；其余规则/接口/默认设置/权限不变。
+
 ## 1. 交付文件
 
 | 文件 | 作用 |
 | --- | --- |
-| `extension/manifest.json` | MV3 清单；`version: 1.0.4`；`permissions: ["storage"]`；无 `host_permissions` / `tabs` / `webRequest` / cookies |
+| `extension/manifest.json` | MV3 清单；`version: 1.0.5`；`permissions: ["storage"]`；无 `host_permissions` / `tabs` / `webRequest` / cookies |
 | `extension/content/rules.js` | 纯规则层：设置归一化、候选收集、嵌套消解、计数（无副作用，暴露 `globalThis.BiliCleanRules`） |
 | `extension/content/content.js` | 内容脚本运行时：读取设置、写隐藏属性、观察 DOM/SPA、计数与消息、v1.0.2 首屏自动补齐状态机 |
 | `extension/content/content.css` | 隐藏规则与首页布局补偿（只由数据属性驱动） |
@@ -83,6 +85,7 @@
 - 布局提示（不加在 `[data-biliclean-hidden]` 上，不计入数量）：
   - `.bili-header[data-biliclean-banner-collapsed]`：隐藏了 `.bili-header__banner` 且 header 内存在 `.bili-header__bar` 时添加；同时把主导航高度写到内联 CSS 变量 `--biliclean-header-offset`（实测 64px）。
   - `.container.is-version8[data-biliclean-feed-fixed]`：隐藏了 `.recommended-swipe` 的首页 feed 容器时添加。
+  - `.container.is-version8 > .feed-card[data-biliclean-revealed="1"]`（v1.0.5）：仅当 feed-fixed 存在时，对被 B 站 `nth-of-type` 规则隐藏但已加载正常视频的 head `.feed-card` 添加，配合 CSS `display:block !important` 揭示；不是隐藏目标、不计入 counts、GET_STATUS 不变；每次 scan 清空后重算。
 - 调试接口（isolated world 内，页面 MAIN world 看不到）：`window.__biliCleanContentBooted === true`（重复注入 guard）、`window.__biliClean` 提供 `version / getStatus / getSettings / getLastScanReason / rescan`。`rules.js` 暴露 `window.BiliCleanRules`（规则函数、选择器、默认设置）。
 
 ## 5. 判定规则（按分类）
@@ -434,3 +437,54 @@ Lead 提供的当前未登录首页 JS bundle `https://s1.hdslb.com/bfs/static/s
 - 不按“直播中”文字或 `live.bilibili.com` 链接判定，所以普通 `.bili-video-card` 标题/链接含这些内容不会误伤；反过来带有直播语义但没有上述类的卡片也不会被隐藏。
 - `promoVideos` 关闭时直播推荐卡与所有广告一起恢复；`banners` 开关不会单独控制该规则（归 promoVideos 的语义）。独立正在直播区/非推荐直播/网格外 live 卡保留（按需求）。
 - 与 v1.0.2 补齐的协同依赖“只数 `.bili-video-card`”的既有口径：v1.0.4 只是让直播 wrapper 从可见网格里消失，`visibleLoaded` 原本就不把直播卡算入，因此不会额外触发/阻止补齐；若首屏视频卡原本已 ≥ target，隐藏直播不会强制额外加载。真实登录态带该直播卡的首页 live 复现由 lead 截图/抓取佐证；未登录 live 本次未再复抓（fixture 用 lead 抓取的精简真实结构 + 注入验证）。
+
+## 14. v1.0.5 — “换一换”/首屏 head `.feed-card` 组补齐
+
+### 14.1 问题与根因（Lead live 复现 + builder live 复核）
+
+- 用户：点击首页“换一换”后只刷新出 6 个新视频卡，4 列应 8 个。
+- Lead 在真实 Edge 未登录首页（v1.0.4，1280×800，带扩展）复现：点击 `.feed-roll-btn .roll-btn` 后，B 站把 **直接子项索引 1–10 的 10 个 `.feed-card`（head.recommend 组）整组替换**；新 10 个 `.feed-card` 中 1 个登录引导卡（无 `.bili-video-card`）、6 个当前可见正常视频 `.bili-video-card`、另 3 个有已加载正常标题的 `.bili-video-card` 但被 B 站自己的响应式 CSS `@media (min-width:1140px)... .container .feed-card:nth-of-type(n+9){display:none}` 隐藏（它们**没有** `data-biliclean-hidden`，不是我们隐藏的）。原第二轮第一个旧 `.bili-feed-card`（P 区）被顶进第二排空位，所以用户只看到 6 个新视频。
+- builder 在 v1.0.4 live 1280×800 复测初始页：`.container.is-version8` 有 10 个 direct `.feed-card`，B 站 CSS 隐藏 slot 8/9/10（feed-card 的 nth-of-type 9/10/11；slot1 是 `recommended-swipe`），`headVisibleLoaded=7`；旧的 `.bili-feed-card`（P 区）top=659 进入第二排第 4 格。点击换一换后 `headVisibleLoaded=6`、被 B 站 CSS 隐藏的 3 个正常视频仍在 DOM（display:none），P 区仍补在第二排。1440（5 列）初始 10 个 head 全部可见、`headVisibleLoaded=10`（B 站 CSS 在该断点为 `nth-of-type(n+12)`）。
+- 根因：v1.0.1 隐藏轮播并把直接子项 margin-top 归零、使网格回流，但没有恢复被 B 站 `nth-of-type` 规则隐藏的 head `.feed-card`；v1.0.2 全局 autofill 只看可见 `.bili-video-card`，而 P 区旧视频让全局可见数 ≥ 8，所以 autofill 也不会为此 load-more。它在换一换后稳定地只显示 6 个新视频 + 前方旧 P。
+
+### 14.2 机制（`content/content.js` + `content/content.css`）
+
+- **标记/CSS**：`REVEAL_ATTR = 'data-biliclean-revealed'`，值为 `"1"`，只加在 direct `.container.is-version8 > .feed-card`。CSS：
+  ```css
+  .container.is-version8[data-biliclean-feed-fixed] > .feed-card[data-biliclean-revealed]:not([data-biliclean-hidden]) { display: block !important; }
+  ```
+  `:not([data-biliclean-hidden])` 保证不会复活我们隐藏的广告/推广卡；只在 feed-fixed（轮播确实被隐藏）上下文生效。不是隐藏目标、不改变 `promoVideos`/`pageAds`/banners 计数，不写入 `data-biliclean-hidden`。
+- **资格**：`settingsLoaded && settings.enabled`；严格首页 path `isAutofillHomePath()`（host www/bilibili，path `/`、`/index.html`、`/index.shtml`，query/hash 不限）；存在 `.container.is-version8[data-biliclean-feed-fixed]`（即 banners on 且推荐轮播被隐藏；banners off/master off/路由偏离时该属性已被现有 layout 逻辑移除/清除）；computed 列数可解析。与 `promoVideos` 开关无关（但带 `data-biliclean-hidden` 的 feed-card 永不揭）。
+- **每次 scan 的算法**（`applyHeadRevealHints()`，在 `scanNow` 中 `applyLayoutHints(selected)` 之后、`setCounts` / `evaluateAutofill` 之前同步调用）：
+  1. `clearHeadReveals()` 移除文档中所有 `[data-biliclean-revealed]`（每次全量重算，绝不累积标记）。
+  2. `grid.children` 中 `classList.contains('feed-card')` 的**直接** `.feed-card` 组成 head 组（不含 `.bili-feed-card` P 区、不含 `.bili-video-card`、直播卡等）。
+  3. `visibleLoaded` = head 组内、对每个 `.bili-video-card`：`getLoadedCardSignature(card) !== null`（有非空标题/回退内容；skeleton 或登录引导卡无 `.bili-video-card` 或空标题 → 不计）且 `isAutofillCardVisible(card)`（无 `[data-biliclean-hidden]` 祖先、display/visibility 可见、非 hidden）。`target = getAutofillColumns(grid) × 2`（4 列 8，5 列 10）。
+  4. 若 `visibleLoaded >= target` 直接 return（不揭任何卡）。否则按 DOM 顺序遍历 head feed-card：跳过 `closest('[data-biliclean-hidden]')`；清除旧标记后 `getComputedStyle(feedCard).display === 'none'` 才算被 B 站 CSS 隐藏；必须 `feedCardHasLoadedVideo(feedCard)`（含至少一张有标题的 `.bili-video-card`）；给它 `setAttribute(REVEAL_ATTR,'1')`，然后重新统计；若 `visibleLoaded` 没有增加（如规则未生效）就立刻 `removeAttribute` 并跳过（fail-safe）；一旦 `visibleLoaded >= target` 立即停止。只揭到刚好达标、不多揭；被我们隐藏的广告卡不会被揭。
+- **触发/换一换**：无 click 监听。换一换整组替换 10 个 `.feed-card` 节点是 childList mutation → 既有 MutationObserver 100ms 防抖 scan；`applyHeadRevealHints` 每次重新清旧标记并统计新节点，自动按需要揭。点击后从 DOM 替换到揭完只需下一次 scan（通常 ~0.1s 量级）；重复点击/连续 generation 同样自动重算（旧节点已消失，新节点无旧 marker）。点击后的 "login guide" 卡无 `.bili-video-card`，不计数但正常显示；我们按正常视频卡数补足 target。
+- **清理条件**：`clearLayoutHints()` 调用 `clearHeadReveals()`（`onNavigated`、顶层 fail-open 都走它）；`pagehide` 也清 reveal；`applyHeadRevealHints` 每次 scan 开头清空。banners off / master off → scan 移除 grid 的 `data-biliclean-feed-fixed`（原逻辑）→ 无资格 → reveal 属性清空，Bili 原 `display:none` 生效；重新启用后再下一次 scan 重新按需揭。只动 `data-biliclean-revealed`，不改 Bili CSS、不动 feed-fixed/hidden 属性。
+- **与 v1.0.2 全局 autofill 协同**：顺序 = reveal → `evaluateAutofill()`。autofill 的 `measureAutofill` 仍统计**整个 grid** 可见已加载 `.bili-video-card`（现在包含刚揭出的 head 卡）；head 揭示目标是**head 组专用** `列数×2`。所以：head 揭到 target 后，autofill 看到全局计数 ≥ target → `autofillCancelAll()`，不预加载（若之前无 timer 则继续无 timer）；若 head 候选全部揭尽后全局仍 < target → 既有 autofill 照常 settle 700ms / 最多 3 次尝试 load-more；若全局已 ≥8（例如旧 P 很多视频）而 head 不足，reveal 仍按 head 计数继续揭到 8（有候选时），autofill 因全局已达标不额外加载。换一换时 reveal 不会与 autofill 抢跑：同一 scan 先完成 reveal，再评估 autofill；autofill stateKey 里仍只有可见 `.bili-video-card` 的签名/pending，不含 reveal attr（因此揭示本身不会触发 key 反复变化）。揭后若仍不足，autofill 所见的全局可见计数才是唯一 load-more 依据。若一批后仍 < target，v1.0.2 会因新卡改变 state key 允许下一次（每状态最多 3 次，总上限不变）。
+- 未新增设置键、消息类型、权限或默认值；popup 无需新增 UI（本机制自动运行）。
+
+### 14.3 验证证据（builder，2026-12-27）
+
+1. **live 真实未登录首页 1280×800**（`verify-v105-live.cjs`，v1.0.5 扩展；真实 `https://www.bilibili.com/`）：
+   - 初始：head 10 个 `.feed-card`，`headVisibleLoaded` = **8**（v1.0.4 为 7）；`data-biliclean-revealed` 恰好 **1** 个（head slot 8 / 0-based idx 7），slot 9/10 仍 `display:none` 且无 attr；`hiddenRoot` 只含原 swipe =1（reveal 不增加 hidden 计数）；旧 P 第一张 top=**659**（gridTop=164；row3 阈值 164+2×248=660，1px 舍入内）→ 旧 P 从第二排被推到第三排；`scrollY=0`。
+   - 第 1 次点击 `.feed-roll-btn .roll-btn` 后：新 10 个 head `.feed-card` 中 1 个登录引导卡可见但不计、visibleLoaded = **8**、`revealed=2`（DOM 顺序的具体 slot 8/9），第 3 个隐藏正常槽（slot 10）仍 `display:none` 且无 attr；旧 P 第一张 top=659 = row3（不再进前两排）；scrollY=0；0.8s 后仍 8 / revealed 2。
+   - 第 2 次点击后：再次自动补到 visibleLoaded=8、revealed=2，旧 P 仍 row3；0.7s 稳定；第 3 次点击（测试中循环回 state1）仍到 8。
+   - 1440（另起 live 运行）：初始 5 列、head 10、visibleLoaded=10、`revealed=0`（自然已满足 target10；reveal 清空）。某次点击后 B 站给 1 个登录引导卡 + 9 个正常视频（无隐藏候选）：静态可见 head=10 个 `.feed-card`（1 login+9 视频），visibleLoaded=9、revealed=0、旧 P 仍 row3；这是 target10 在仅 9 个正常视频时不可达的情形（见 §14.4），在不含登录卡时 1440 初始/点击均 10。**QA 的确定性 5col fixture（1 login+9 visible normal+2 hidden normal）下可见 loaded=10、revealed=1**（见下一项）。
+   - 注：一次 v1.0.5 live 测试脚本在“点击2 后 resize 到 1440”的断言遇到该随机 login 卡（visibleLoaded 9 而不是硬编码 10）；1280 核心断言全过；该现象是 5 列只有 9 个 normal 视频不可达 target 的限制，非 reveal 回归。100% 确定性的 4/5 列断言见 Edge fixture。
+2. **确定性 Edge 真实渲染夹具** `verify-v105-head-fixture.cjs`：**25 条断言全过**（路由到真实 https Bilibili 源，unpacked 扩展 + 真实 CSS/DOM）。夹具：4 列 @1280；swipe + 10 direct `.feed-card` + 8 旧 P `.bili-feed-card` + `换一换` 按钮；Bili 风格响应式 CSS：≤1399 `#grid>.feed-card:nth-of-type(n+9){display:none}`，≥1400 `n+12`。状态 0=10 normal；状态1=login+6 visible normal+3 hidden normal；状态2=login+6 visible normal+hidden[ad,norm,norm]；点击循环 1→2→1。
+   - 初始：visibleLoaded=8、revealed=1（仅 slot8）；slot9/10 仍 display none 无 attr；旧 P row3（pFirstTop 1096 ≥ row3Top 1092）；hiddenRoot=1（仅 swipe）。
+   - click1（state1）：visibleLoaded=8、revealed=2（slot8/9 DOM 顺序）；login 可见但不计数；slot10 仍 hidden；旧 P row3；scrollY=0。
+   - click2（state2）：ad 槽（slot8）带 `data-biliclean-hidden="promoVideos"`、display none、`revealed=false`（不复活）；revealed=2 恰为 slot9/10 两个 normal；hiddenRoot=2（swipe+ad，证明 reveal 不加 hidden 计数）；旧 P row3；再 click3→state1 又自动补 8（revealed slot8/9）。
+   - banners off：`revealedCount=0`、`feedFixed=false`；banners on：恢复 visibleLoaded8/revealed2。master off：reveal 清空、hiddenRoot=0（恢复原页面；Bili CSS 下该状态可见加载 head 6<8，不会被补充）；master on：revealed2 恢复。
+   - 5col 单独页面 1440：grid columns=5、12 个 direct feed-card（1 login+9 visible normal+2 hidden normal，swipe + n+12 CSS）、visibleLoaded=10、revealedCount=1 仅 slot11、slot12 仍 display none 无 attr。pageerror=0。
+3. 回归：`node --check` 5 个 JS 全过；旧 jsdom 内容脚本 66 断言、popup 65 断言、banner 范围用例、v1.0.3 fixed-ad 33 断言、v1.0.4 feed-live 31 断言全过；manifest JSON / 14 引用 / permissions `["storage"]` / 无 host_permissions；版本 manifest/rules VERSION/popup HTML 与 JS fallback/CSS 注释/README/本文件 = 1.0.5。
+
+### 14.4 v1.0.5 新增限制 / 注意
+
+- 机制依赖 B 站用 CSS `display:none`（`nth-of-type` 响应式规则）隐藏**已加载**的 direct `.feed-card`，且这些卡在 `.container.is-version8` 直接子级。若 B 站改为不渲染/不加载这些卡、换容器/换类、或把 head 卡移到嵌套 wrapper，本规则会找不到候选（fail-open，不误隐藏），需要新结构证据再扩展。
+- 判定“被 B 站 CSS 隐藏”用清除 reveal 后的 `getComputedStyle(feedCard).display === 'none'`（满足 lead 的“被 nth CSS display:none”诉求）；如果未来 B 站有非广告原因把已加载正常视频 `.feed-card` 设为 display:none，也可能会被本机制揭示到 target 内（仅正常视频、不会复活我们隐藏的广告卡；目前 live 仅见 nth-of-type 情形）。
+- 目标只数 head 组内的正常 `.bili-video-card`。当 head 组里出现登录引导卡时（点击换一换常见：1 login +6 visible+3 hidden normal），4 列要揭 2 个 hidden 才能到 visibleLoaded=8；此时 9 个可见 head 项里含 1 个 login 卡，**8 个新视频有 1 个会在第 3 排**，但旧 P 已被推到第 3 排之后（不再占前两排）。5 列若只有 9 个正常视频（1 login +9）且没有隐藏候选，则 visibleLoaded 最高 9 < target10；我们不会多揭/强行加载，旧 P 也仍在第3排；此残差来自可用 normal 视频数量本身。若全局可见数量 < target，v1.0.2 autofill 仍会按旧规则用 `load-more` 补齐。
+- 每次 scan 都会清空并重算 `data-biliclean-revealed`，会有少量样式重算；不创建新 timer/observer/事件监听，无累积计数/属性。每次重加后重新 `getComputedStyle` 验证是否真的增加了可见数，未增加就移除 attr，不会无限循环。
+- 换一换后旧 P 被推到第3排、不会“补进前两排”；但仅靠本机制不保证“前两排全是新视频”（login 引导卡占位情况下 8 个新视频中 1 个在第3排是正常结果）。与 v1.0.2 共用全局计数，不修改 autofill 的 target（仍为全局列数×2）/阈值/重试逻辑。

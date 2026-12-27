@@ -4,7 +4,7 @@
 
 **把注意力留给真正想看的内容。**
 
-BiliClean（当前版本 **v1.0.4**）是一款面向桌面 Chrome / Edge 的 **Manifest V3** 扩展，用于隐藏哔哩哔哩网页版中的商业广告、带明确广告标记的推广视频与推广位。它只处理页面上的广告标记，不按标题、UP 主或内容喜好猜测，也不修改视频播放器、评论和弹幕。
+BiliClean（当前版本 **v1.0.5**）是一款面向桌面 Chrome / Edge 的 **Manifest V3** 扩展，用于隐藏哔哩哔哩网页版中的商业广告、带明确广告标记的推广视频与推广位。它只处理页面上的广告标记，不按标题、UP 主或内容喜好猜测，也不修改视频播放器、评论和弹幕。
 
 GitHub 仓库：[whatsup114514/biliclean](https://github.com/whatsup114514/biliclean)　｜　[Releases](https://github.com/whatsup114514/biliclean/releases)
 
@@ -17,6 +17,7 @@ GitHub 仓库：[whatsup114514/biliclean](https://github.com/whatsup114514/bilic
 - **页面广告位**：隐藏视频页、番剧页等位置标注明确的站内广告槽和浮动广告卡，以及首页右侧 `FixedAdCard` 的大卡、悬浮卡和关闭后的 `.btn-ad` 小图标。
 - **搜索课程推广**：隐藏搜索结果网格中的付费课程商品卡（链接含 `/cheese/play/`），可在弹窗中单独关闭。
 - **首页首屏自动补齐**：隐藏首页轮播与推广后，如果首屏推荐不足两行（4 列时即 8 个普通视频卡），会临时把 `.load-more-anchor` 移入视口并触发 B 站自己的懒加载，不改变页面滚动位置；补到目标数量后立即停止。
+- **“换一换”完整刷新**：B 站首屏的 `.feed-card` 推荐组本来会被响应式 CSS 按轮播占位布局截掉一部分；隐藏轮播后，扩展会把被截掉且仍属于本次刷新的正常视频卡按需放开，使初始首屏和每次“换一换”都至少补齐到当前列数×2 个新视频卡（4 列=8），且不会把广告重新放出来。
 - **即时可控**：总开关加四个分类开关，切换立即生效，刷新后保留设置；弹窗显示当前页面各分类的清理数量，工具栏角标同步显示当前标签页的清理总数。
 - **本地运行**：不发起网络请求，不加载远程代码，不收集或上传任何浏览数据。
 
@@ -27,6 +28,13 @@ GitHub 仓库：[whatsup114514/biliclean](https://github.com/whatsup114514/bilic
 > 截图来自离线测试页面与真实 Edge 扩展环境；画面中的视频与账号均为脱敏夹具内容。
 
 ## 更新记录
+
+### v1.0.5
+
+- 修复点击“换一换”实际只刷新 6 个新视频卡的问题。B 站首屏的 10 个直接 `.feed-card` 推荐项中，部分新视频被适配旧轮播布局的响应式 CSS 隐藏，而旧的下方推荐会顶进空位，看起来只刷新了 6 个。
+- 新增 head 组补齐：隐藏轮播后，统计 `.container.is-version8 > .feed-card` 中可见且已加载的普通视频卡，只把被 B 站 CSS 隐藏、仍含正常视频的最小数量恢复显示，达到当前列数×2 即停；不复活被广告规则隐藏的卡，不改默认设置或消息接口。
+- 支持初始首屏与重复点击“换一换”后重新补齐、5 列目标 10、`banners` / 总开关 / 路由切换时清理；按需与 v1.0.2 的首屏懒加载补齐协同。
+- 新增 11 项 head 换一换补齐回归（3 项夹具/静态检查 + 8 项真实 Edge E2E），并用 v1.0.4 基线证明旧版只显示 6 个新视频、旧推荐被顶入前两排。
 
 ### v1.0.4
 
@@ -61,7 +69,7 @@ GitHub 仓库：[whatsup114514/biliclean](https://github.com/whatsup114514/bilic
 
 ### 使用发布包（推荐）
 
-1. 下载发布包 [BiliClean-v1.0.4.zip](dist/BiliClean-v1.0.4.zip)（也可从 [GitHub Release](https://github.com/whatsup114514/biliclean/releases/tag/v1.0.4) 下载；校验值见 [dist/SHA256SUMS.txt](dist/SHA256SUMS.txt)）。
+1. 下载发布包 [BiliClean-v1.0.5.zip](dist/BiliClean-v1.0.5.zip)（也可从 [GitHub Release](https://github.com/whatsup114514/biliclean/releases/tag/v1.0.5) 下载；校验值见 [dist/SHA256SUMS.txt](dist/SHA256SUMS.txt)）。
 2. 将 zip 解压到一个独立文件夹，确认文件夹内直接包含 `manifest.json`。
 3. 在 Chrome 地址栏打开 `chrome://extensions`，打开右上角的 **开发者模式**，点击 **加载已解压的扩展程序**，选择第 2 步的文件夹。Edge 对应页面为 `edge://extensions`。
 4. 点击浏览器工具栏的拼图图标，将 **BiliClean · 哔哩净化** 固定到工具栏。
@@ -75,7 +83,7 @@ GitHub 仓库：[whatsup114514/biliclean](https://github.com/whatsup114514/bilic
 
 ### 从旧版升级
 
-将新版 `extension/` 文件夹（或新解压的发布包）替换到之前加载的位置，然后在 `chrome://extensions` 点击 BiliClean 卡片上的“重新加载”，再刷新已打开的哔哩哔哩页面。弹窗标题栏应显示 `v1.0.4`。
+将新版 `extension/` 文件夹（或新解压的发布包）替换到之前加载的位置，然后在 `chrome://extensions` 点击 BiliClean 卡片上的“重新加载”，再刷新已打开的哔哩哔哩页面。弹窗标题栏应显示 `v1.0.5`。
 
 ## 使用
 
@@ -131,6 +139,7 @@ BiliClean 宁愿漏掉一条不认识的广告，也不隐藏正常内容。规�
 - **首屏自动补齐**：依赖当前首页的 `.container.is-version8 > .load-more-anchor` 与页面自身的 scroll 懒加载监听。最多尝试 3 次（每次 2 个受限的合成 scroll 事件）；若 B 站改版或接口不响应，会静默停止，不会无限加载。计数只针对已加载的 `.bili-video-card`；无标题的正式卡或混入直播/其他卡型时可能延迟或比目标多加载一批，不会隐藏多加载的正常视频。真实登录态“首屏 6 卡”未在未登录 live 复现，使用真实结构夹具与公开首页机制验证。
 - **固定广告图标**：v1.0.3 依赖首页侧栏的 `.palette-button-wrap .fixed-card` / `.palette-button-wrap .btn-ad` 上下文；只隐藏这一广告组件，不匹配 palette 外同名的普通控件。若 B 站把 `FixedAdCard` 移出侧栏容器或更换类名，需要按新 DOM 更新规则；透明 `.adcard` portal 保持 `pointer-events:none`，其可见广告子节点仍被隐藏。
 - **信息流直播卡**：只匹配 `.container.is-version8 .bili-feed-card > .bili-live-card.is-rcmd` 这个首页网格结构；若 B 站更换容器类名、去掉 `.bili-feed-card` 外层或 `.is-rcmd`，该直播卡会再次漏出。为了不误伤标题或链接相关的普通视频，不使用“直播中”文案或 `live.bilibili.com` 单独判定。
+- **“换一换”head 组补齐**：依赖 B 站首屏推荐组仍直接渲染 `.container.is-version8 > .feed-card`、用 CSS `display:none` 隐藏被响应式截掉的已加载卡片，以及轮播隐藏后网格仍为 CSS grid。只恢复含已加载正常 `.bili-video-card` 的 `.feed-card` 且只补到当前列数×2；被任意扩展规则隐藏的卡绝不恢复。若换一换结果里正常视频本身少于目标（例如未登录时登录引导卡占位导致 5 列只有 9 个普通视频且没有额外隐藏候选），不会凭空造卡；此时由剩余空位或全局懒加载补齐处理。
 - **浏览器范围**：面向桌面 Chromium 120+，仅实测 Microsoft Edge 159（Chromium）与离线夹具；Firefox、Safari、移动端不在本版支持范围。
 - **站点策略**：不绕过 B 站可能出现的反广告过滤提示、登录限制或地区限制。
 
@@ -138,7 +147,7 @@ BiliClean 宁愿漏掉一条不认识的广告，也不隐藏正常内容。规�
 
 ## 测试与验收
 
-本版由独立 QA 按 [项目简报](PROJECT_BRIEF.md) 编写并执行黑盒验收。**最终全量结果：105 / 105 项通过（0 失败、0 跳过）**，包括 57 项静态/规则/弹窗/布局、自动补齐、固定广告与信息流直播夹具/交付物检查和 48 项真实浏览器 E2E；完整环境、命令、证据与缺陷复验记录见 [QA 验收报告](docs/QA-REPORT.md)。
+本版由独立 QA 按 [项目简报](PROJECT_BRIEF.md) 编写并执行黑盒验收。**最终全量结果：116 / 116 项通过（0 失败、0 跳过）**，包括 60 项静态/规则/弹窗/布局、自动补齐、固定广告、信息流直播与换一换夹具/交付物检查和 56 项真实浏览器 E2E；完整环境、命令、证据与缺陷复验记录见 [QA 验收报告](docs/QA-REPORT.md)。
 
 测试覆盖：
 
@@ -150,6 +159,7 @@ BiliClean 宁愿漏掉一条不认识的广告，也不隐藏正常内容。规�
 - 首页首屏自动补齐：隐藏推广后 6 卡 → 自动加载到 8 卡（5 列 8 → 10）、不改变 scrollY、anchor 样式还原、不无限加载、开关与路由 gating、无 anchor / 加载不响应的冷却、“换一换”后再次补齐，以及 v1.0.1 不补齐的 known-bad 证据；
 - 首页右侧固定广告三态：`.fixed-card` 大卡/悬浮卡/关闭后的 `.btn-ad` 图标均不可见、点击穿透不到广告，正常侧栏按钮保留；`pageAds` / 总开关 off 恢复，v1.0.2 旧版必失败；
 - 首页信息流直播卡：主推荐网格的 `.bili-feed-card > .bili-live-card.is-rcmd` 整格隐藏、计 promoVideos；标题含“直播中”的普通视频、独立直播区、非推荐直播卡保留；promoVideos / 总开关 off 恢复；隐藏后自动补齐继续工作，v1.0.3 旧版必失败；
+- “换一换”head 组：初始只揭被 B 站 nth CSS 隐藏的必要卡片至 8（4 列）或 10（5 列）、换一换后仅揭新的隐藏正常视频、广告隐藏卡绝不复活、旧 P 不再顶进前两排、重复换一换/重渲染/开关/路由清理、head 揭完仍不足时既有 autofill fallback，以及 v1.0.4 旧版 6 卡必失败；
 - 把交付 zip 解压到临时目录后再用 Edge 加载，确认发布包可直接使用。
 
 运行测试（Node.js 22+，Windows 默认使用本机 Edge；其它路径用 `BILICLEAN_EDGE` 指定）：
@@ -175,7 +185,7 @@ npm run test:e2e         # 仅真实 Edge 浏览器测试
 │  ├─ popup/                  中文弹窗界面
 │  └─ icons/                  16 / 32 / 48 / 128 PNG 图标
 ├─ dist/
-│  └─ BiliClean-v1.0.4.zip    发布包（解压后可“加载已解压的扩展程序”）
+│  └─ BiliClean-v1.0.5.zip    发布包（解压后可“加载已解压的扩展程序”）
 ├─ tests/                     独立 QA 验收套件、夹具、日志与截图
 ├─ docs/
 │  ├─ IMPLEMENTATION.md       规则、消息协议、实现证据与限制
@@ -193,7 +203,7 @@ npm run test:e2e         # 仅真实 Edge 浏览器测试
 1. 在 `chrome://extensions` 点击 BiliClean 卡片上的“重新加载”。
 2. 刷新已经打开的 B 站标签页。
 3. 运行 `cd tests && npm test` 做完整回归；只改规则时也至少运行 `npm run test:unit`。
-4. 发布前重新打包：将 `extension/` 内的内容作为 zip 根目录（确保 `manifest.json` 在根）压缩为 `dist/BiliClean-v1.0.4.zip`；升级版本时同步修改 `manifest.json` 的 `version`、文档与包名。
+4. 发布前重新打包：将 `extension/` 内的内容作为 zip 根目录（确保 `manifest.json` 在根）压缩为 `dist/BiliClean-v1.0.5.zip`；升级版本时同步修改 `manifest.json` 的 `version`、文档与包名。
 
 ## 参考与致谢
 

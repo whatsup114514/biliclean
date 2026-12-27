@@ -21,6 +21,12 @@ tests/artifacts/e2e/*
 !tests/artifacts/e2e/inline-live-after.png
 !tests/artifacts/e2e/autofill-inline-live-after.png
 !tests/artifacts/e2e/inline-live-v103-baseline.png
+!tests/artifacts/e2e/roll-head-initial.png
+!tests/artifacts/e2e/roll-head-after-swap.png
+!tests/artifacts/e2e/roll-head-hidden-ad.png
+!tests/artifacts/e2e/roll-head-5col-after.png
+!tests/artifacts/e2e/roll-head-autofill-after.png
+!tests/artifacts/e2e/roll-head-v104-baseline.png
 
 # Local unpacked installation / preview extraction; not part of the source tree
 /dist/BiliClean-v1.0.0/

@@ -2,300 +2,348 @@ TAP version 13
 # Subtest: v1.0.2 autofill @1280 (4 columns): 6 visible normal cards auto-fill to 8 without scrolling; stop at target; anchor restored
 ok 1 - v1.0.2 autofill @1280 (4 columns): 6 visible normal cards auto-fill to 8 without scrolling; stop at target; anchor restored
   ---
-  duration_ms: 4807.6362
+  duration_ms: 4859.2751
   type: 'test'
   ...
 # Subtest: v1.0.2 autofill @1440 (5 columns): 8 visible normal cards auto-fill to 10 (5x2); stop at target
 ok 2 - v1.0.2 autofill @1440 (5 columns): 8 visible normal cards auto-fill to 10 (5x2); stop at target
   ---
-  duration_ms: 4406.3747
+  duration_ms: 4408.0944
   type: 'test'
   ...
 # Subtest: v1.0.2 autofill: already showing >= target (promoVideos off => 8 visible) does not load; turning promoVideos on leaves 6 and fills to 8
 ok 3 - v1.0.2 autofill: already showing >= target (promoVideos off => 8 visible) does not load; turning promoVideos on leaves 6 and fills to 8
   ---
-  duration_ms: 5867.9092
+  duration_ms: 5899.1566
   type: 'test'
   ...
 # Subtest: v1.0.2 autofill: banners OFF (carousel visible) does not fill; banners ON fills from 6 to 8
 ok 4 - v1.0.2 autofill: banners OFF (carousel visible) does not fill; banners ON fills from 6 to 8
   ---
-  duration_ms: 5866.2239
+  duration_ms: 5896.7917
   type: 'test'
   ...
 # Subtest: v1.0.2 autofill: master switch OFF never fills even when fewer than 8 cards are visible; master ON then fills
 ok 5 - v1.0.2 autofill: master switch OFF never fills even when fewer than 8 cards are visible; master ON then fills
   ---
-  duration_ms: 6083.7348
+  duration_ms: 6911.0922
   type: 'test'
   ...
 # Subtest: v1.0.2 autofill: a non-home path with the same home-like DOM does not fill
 ok 6 - v1.0.2 autofill: a non-home path with the same home-like DOM does not fill
   ---
-  duration_ms: 2632.2828
+  duration_ms: 2660.9151
   type: 'test'
   ...
 # Subtest: v1.0.2 autofill: leaving home via pushState disables auto-fill; navigating back home re-enables it
 ok 7 - v1.0.2 autofill: leaving home via pushState disables auto-fill; navigating back home re-enables it
   ---
-  duration_ms: 7559.2575
+  duration_ms: 7597.493
   type: 'test'
   ...
 # Subtest: v1.0.2 autofill: without a load-more anchor there is no endless scrolling/timer; page stays at 6 with no errors
 ok 8 - v1.0.2 autofill: without a load-more anchor there is no endless scrolling/timer; page stays at 6 with no errors
   ---
-  duration_ms: 6123.0868
+  duration_ms: 6167.6716
   type: 'test'
   ...
 # Subtest: v1.0.2 autofill: if the loader never appends, retries are bounded (<=6 scroll events) and then cooldown stops; anchor is restored
 ok 9 - v1.0.2 autofill: if the loader never appends, retries are bounded (<=6 scroll events) and then cooldown stops; anchor is restored
   ---
-  duration_ms: 8925.6758
+  duration_ms: 9780.9678
   type: 'test'
   ...
 # Subtest: v1.0.2 autofill: 换一换 / feed re-render that resets to 6 visible triggers another fill, then stops again
 ok 10 - v1.0.2 autofill: 换一换 / feed re-render that resets to 6 visible triggers another fill, then stops again
   ---
-  duration_ms: 5034.3479
+  duration_ms: 5884.7868
   type: 'test'
   ...
 # Subtest: regression proof: the v1.0.1 baseline stays at 6 visible cards (does not auto-fill); the same fixture loads normally once its anchor is brought into view and scrolled
 ok 11 - regression proof: the v1.0.1 baseline stays at 6 visible cards (does not auto-fill); the same fixture loads normally once its anchor is brought into view and scrolled
   ---
-  duration_ms: 3738.6896
+  duration_ms: 3762.7194
   type: 'test'
   ...
 # Subtest: v1.0.3 fixed-ad: palette FixedAdCard closed state (.fixed-card > .btn-ad + .line) and both old adcards are hidden; normal palette buttons stay visible/clickable; no ad hit-point remains
 ok 12 - v1.0.3 fixed-ad: palette FixedAdCard closed state (.fixed-card > .btn-ad + .line) and both old adcards are hidden; normal palette buttons stay visible/clickable; no ad hit-point remains
   ---
-  duration_ms: 1055.7165
+  duration_ms: 1056.947
   type: 'test'
   ...
 # Subtest: v1.0.3 fixed-ad: pageAds OFF restores .fixed-card/.btn-ad/.line and both big adcards; clicking the real icon opens the ad; pageAds ON hides it again and the same click point no longer opens the ad
 ok 13 - v1.0.3 fixed-ad: pageAds OFF restores .fixed-card/.btn-ad/.line and both big adcards; clicking the real icon opens the ad; pageAds ON hides it again and the same click point no longer opens the ad
   ---
-  duration_ms: 913.8194
+  duration_ms: 923.0895
   type: 'test'
   ...
 # Subtest: v1.0.3 fixed-ad: master switch OFF restores the same fixed-ad structure; ON hides it again; counts follow
 ok 14 - v1.0.3 fixed-ad: master switch OFF restores the same fixed-ad structure; ON hides it again; counts follow
   ---
-  duration_ms: 792.2442
+  duration_ms: 783.478
   type: 'test'
   ...
 # Subtest: v1.0.3 fixed-ad: the new selectors are scoped to palette-button-wrap — unrelated .btn-ad / .fixed-card outside it are not harmed; normal buttons remain clickable
 ok 15 - v1.0.3 fixed-ad: the new selectors are scoped to palette-button-wrap — unrelated .btn-ad / .fixed-card outside it are not harmed; normal buttons remain clickable
   ---
-  duration_ms: 494.0196
+  duration_ms: 502.9554
   type: 'test'
   ...
 # Subtest: regression proof: v1.0.2 baseline leaves the palette .fixed-card > .btn-ad visible and clickable (opens the ad); visible old adcards are already hidden
 ok 16 - regression proof: v1.0.2 baseline leaves the palette .fixed-card > .btn-ad visible and clickable (opens the ad); visible old adcards are already hidden
   ---
-  duration_ms: 1326.6696
+  duration_ms: 1297.4278
   type: 'test'
   ...
 # Subtest: v1.0.4 inline-live: two .bili-feed-card wrappers holding > .bili-live-card.is-rcmd are hidden display:none and counted once each as promoVideos; normal videos and live/text/domain guards remain visible
 ok 17 - v1.0.4 inline-live: two .bili-feed-card wrappers holding > .bili-live-card.is-rcmd are hidden display:none and counted once each as promoVideos; normal videos and live/text/domain guards remain visible
   ---
-  duration_ms: 1624.6406
+  duration_ms: 1650.6758
   type: 'test'
   ...
 # Subtest: v1.0.4 inline-live: promoVideos off restores both live wrappers and the inner cards (0 hidden / 0 counts); on hides them again
 ok 18 - v1.0.4 inline-live: promoVideos off restores both live wrappers and the inner cards (0 hidden / 0 counts); on hides them again
   ---
-  duration_ms: 741.225
+  duration_ms: 746.8815
   type: 'test'
   ...
 # Subtest: v1.0.4 inline-live: master switch off restores wrappers/live cards; on hides them again; counts follow
 ok 19 - v1.0.4 inline-live: master switch off restores wrappers/live cards; on hides them again; counts follow
   ---
-  duration_ms: 858.4601
+  duration_ms: 735.0058
   type: 'test'
   ...
 # Subtest: v1.0.4 inline-live × auto-fill: 4-col 8 slots (6 normal + 1 ad + 1 live wrapper) — live hidden and not counted; 6 visible loaded .bili-video-card triggers v1.0.2 auto-fill to exactly 8; stops; counts total 4
 ok 20 - v1.0.4 inline-live × auto-fill: 4-col 8 slots (6 normal + 1 ad + 1 live wrapper) — live hidden and not counted; 6 visible loaded .bili-video-card triggers v1.0.2 auto-fill to exactly 8; stops; counts total 4
   ---
-  duration_ms: 4127.9367
+  duration_ms: 4097.8469
   type: 'test'
   ...
 # Subtest: v1.0.4 inline-live × auto-fill after success: promoVideos off restores live + ads (visible loaded becomes 10 >= target); on returns to 8; no extra batch, no scroll loop
 ok 21 - v1.0.4 inline-live × auto-fill after success: promoVideos off restores live + ads (visible loaded becomes 10 >= target); on returns to 8; no extra batch, no scroll loop
   ---
-  duration_ms: 2661.206
+  duration_ms: 2639.6582
   type: 'test'
   ...
 # Subtest: regression proof: v1.0.3 baseline leaves inline live .bili-feed-card wrappers visible (and auto-fill does not hide them); v1.0.4 hides them
 ok 22 - regression proof: v1.0.3 baseline leaves inline live .bili-feed-card wrappers visible (and auto-fill does not hide them); v1.0.4 hides them
   ---
-  duration_ms: 3363.6084
+  duration_ms: 2692.8885
   type: 'test'
   ...
 # Subtest: v1.0.1 layout: layout-4col @1280px (4 columns) — mixed direct children stay row-aligned after carousel hidden
 ok 23 - v1.0.1 layout: layout-4col @1280px (4 columns) — mixed direct children stay row-aligned after carousel hidden
   ---
-  duration_ms: 860.0498
+  duration_ms: 854.2143
   type: 'test'
   ...
 # Subtest: v1.0.1 layout: layout-4col @1366px (4 columns) — mixed direct children stay row-aligned after carousel hidden
 ok 24 - v1.0.1 layout: layout-4col @1366px (4 columns) — mixed direct children stay row-aligned after carousel hidden
   ---
-  duration_ms: 457.531
+  duration_ms: 457.4195
   type: 'test'
   ...
 # Subtest: v1.0.1 layout: layout-4col @1399px (4 columns) — mixed direct children stay row-aligned after carousel hidden
 ok 25 - v1.0.1 layout: layout-4col @1399px (4 columns) — mixed direct children stay row-aligned after carousel hidden
   ---
-  duration_ms: 479.6427
+  duration_ms: 486.9099
   type: 'test'
   ...
 # Subtest: v1.0.1 layout: layout-5col @1400px (5 columns) — mixed direct children stay row-aligned after carousel hidden
 ok 26 - v1.0.1 layout: layout-5col @1400px (5 columns) — mixed direct children stay row-aligned after carousel hidden
   ---
-  duration_ms: 461.8807
+  duration_ms: 467.9931
   type: 'test'
   ...
 # Subtest: v1.0.1 layout: layout-5col @1440px (5 columns) — mixed direct children stay row-aligned after carousel hidden
 ok 27 - v1.0.1 layout: layout-5col @1440px (5 columns) — mixed direct children stay row-aligned after carousel hidden
   ---
-  duration_ms: 473.1259
+  duration_ms: 489.0087
   type: 'test'
   ...
 # Subtest: v1.0.1 layout: layout-5col @1600px (5 columns) — mixed direct children stay row-aligned after carousel hidden
 ok 28 - v1.0.1 layout: layout-5col @1600px (5 columns) — mixed direct children stay row-aligned after carousel hidden
   ---
-  duration_ms: 483.2005
+  duration_ms: 470.4324
   type: 'test'
   ...
 # Subtest: v1.0.1 layout: banners OFF restores the unfiltered baseline layout (layout-4col @1280px)
 ok 29 - v1.0.1 layout: banners OFF restores the unfiltered baseline layout (layout-4col @1280px)
   ---
-  duration_ms: 1999.9759
+  duration_ms: 1095.1151
   type: 'test'
   ...
 # Subtest: v1.0.1 layout: banners OFF restores the unfiltered baseline layout (layout-5col @1440px)
 ok 30 - v1.0.1 layout: banners OFF restores the unfiltered baseline layout (layout-5col @1440px)
   ---
-  duration_ms: 1101.1177
+  duration_ms: 1102.2922
   type: 'test'
   ...
 # Subtest: v1.0.1 layout: staged/delayed hydration stays aligned at 1280px (append → full mixed rerender → lazy append)
 ok 31 - v1.0.1 layout: staged/delayed hydration stays aligned at 1280px (append → full mixed rerender → lazy append)
   ---
-  duration_ms: 2206.2122
+  duration_ms: 3043.8827
   type: 'test'
   ...
 # Subtest: v1.0.1 layout: staged/delayed hydration stays aligned at 1440px (append → full mixed rerender → lazy append)
 ok 32 - v1.0.1 layout: staged/delayed hydration stays aligned at 1440px (append → full mixed rerender → lazy append)
   ---
-  duration_ms: 2197.629
+  duration_ms: 2229.5034
   type: 'test'
   ...
 # v1.0.0 baseline reproduces: 1280px -> row 2: same-row tops differ by 22px (feed-05@299, feed-06@299, feed-07@299, video-01@321) | 1440px -> row 2: same-row tops differ by 40px (feed-06@299, feed-07@299, feed-08@299, feed-09@299, feedwrap-01@339)
 # Subtest: regression proof: the known-bad v1.0.0 snapshot fails this layout test at 4 and 5 columns (22px/40px row splits)
 ok 33 - regression proof: the known-bad v1.0.0 snapshot fails this layout test at 4 and 5 columns (22px/40px row splits)
   ---
-  duration_ms: 2261.8316
+  duration_ms: 1654.9427
   type: 'test'
   ...
 # Subtest: real action popup: 340px, counts/status, accessible switches, keyboard Tab+Space and dark mode
 ok 34 - real action popup: 340px, counts/status, accessible switches, keyboard Tab+Space and dark mode
   ---
-  duration_ms: 1431.7603
+  duration_ms: 1445.6877
   type: 'test'
   ...
 # Subtest: real action popup: mouse/focus toggles apply live on search (promoVideos/courseCards) and master; state persists across reopen
 ok 35 - real action popup: mouse/focus toggles apply live on search (promoVideos/courseCards) and master; state persists across reopen
   ---
-  duration_ms: 3492.6861
+  duration_ms: 3384.5823
   type: 'test'
   ...
 # Subtest: real action popup on non-Bilibili page: required hint, switches still usable
 ok 36 - real action popup on non-Bilibili page: required hint, switches still usable
   ---
-  duration_ms: 772.6301
+  duration_ms: 998.2888
   type: 'test'
   ...
 # Subtest: real action popup when the Bilibili tab has no reachable content script (slow/restricted): shows a refresh hint
 ok 37 - real action popup when the Bilibili tab has no reachable content script (slow/restricted): shows a refresh hint
   ---
-  duration_ms: 482.1308
+  duration_ms: 482.9494
   type: 'test'
   ...
 # Subtest: optional badge mirrors the per-tab cleaned count and clears when the master switch is turned off
 ok 38 - optional badge mirrors the per-tab cleaned count and clears when the master switch is turned off
   ---
-  duration_ms: 356.5633
+  duration_ms: 355.5393
   type: 'test'
   ...
 # Subtest: an open real popup refreshes its counts when the page inserts/removes an ad (BILICLEAN_COUNT route)
 ok 39 - an open real popup refreshes its counts when the page inserts/removes an ad (BILICLEAN_COUNT route)
   ---
-  duration_ms: 897.7739
+  duration_ms: 864.4302
   type: 'test'
   ...
 # Subtest: settings persist in chrome.storage.sync across a full Edge relaunch with the same profile
 ok 40 - settings persist in chrome.storage.sync across a full Edge relaunch with the same profile
   ---
-  duration_ms: 3576.4868
+  duration_ms: 2699.42
   type: 'test'
   ...
 # Subtest: Edge loads the unpacked extension; service worker responds and fixtures route over https
 ok 41 - Edge loads the unpacked extension; service worker responds and fixtures route over https
   ---
-  duration_ms: 787.883
+  duration_ms: 727.249
   type: 'test'
   ...
 # Subtest: home: Edge hides 2 ad feed cards + 3 banner placements, keeps nav, cards and live tiles; layout has no gap
 ok 42 - home: Edge hides 2 ad feed cards + 3 banner placements, keeps nav, cards and live tiles; layout has no gap
   ---
-  duration_ms: 522.0707
+  duration_ms: 1362.3667
   type: 'test'
   ...
 # optional badge text for home tab: "5"
 # Subtest: search: Edge hides 4 ad + 2 cheese-course grid cells with reflow, leaves 6 ordinary cards and keyword titles
 ok 43 - search: Edge hides 4 ad + 2 cheese-course grid cells with reflow, leaves 6 ordinary cards and keyword titles
   ---
-  duration_ms: 443.7726
+  duration_ms: 434.5111
   type: 'test'
   ...
 # Subtest: video: Edge hides all 6 page-ad placements incl. nested markers, keeps player/recommendations, no leftover blanks
 ok 44 - video: Edge hides all 6 page-ad placements incl. nested markers, keeps player/recommendations, no leftover blanks
   ---
-  duration_ms: 437.5107
+  duration_ms: 434.9454
   type: 'test'
   ...
 # Subtest: dynamic: ordinary dynamic items stay visible; an explicitly ad-marked embedded card is handled consistently
 ok 45 - dynamic: ordinary dynamic items stay visible; an explicitly ad-marked embedded card is handled consistently
   ---
-  duration_ms: 1145.3644
+  duration_ms: 327.1878
   type: 'test'
   ...
 # dynamic marked ad card: hidden and counted as promoVideos
 # Subtest: unknown layout fails open; non-Bilibili page is untouched and content script is not injected
 ok 46 - unknown layout fails open; non-Bilibili page is untouched and content script is not injected
   ---
-  duration_ms: 1829.2653
+  duration_ms: 986.5293
   type: 'test'
   ...
 # Subtest: direct chrome.storage.sync change (storage.onChanged path, no popup message) applies live in Edge
 ok 47 - direct chrome.storage.sync change (storage.onChanged path, no popup message) applies live in Edge
   ---
-  duration_ms: 351.1547
+  duration_ms: 524.0151
   type: 'test'
   ...
 # Subtest: SPA in Edge: pushState -> video, popstate -> home, replaceState, delayed insertion and Vue-style rerender keep counts right
 ok 48 - SPA in Edge: pushState -> video, popstate -> home, replaceState, delayed insertion and Vue-style rerender keep counts right
   ---
-  duration_ms: 820.3756
+  duration_ms: 832.2679
   type: 'test'
   ...
-1..48
-# tests 48
+# Subtest: v1.0.5 roll-head initial (4col): 10 direct .feed-card only 7 visible via Bili nth-of-type(n+9) → extension reveals only \#8 to reach 8 loaded head videos; \#9/\#10 stay hidden; old P starts row 3; no autofill scroll
+ok 49 - v1.0.5 roll-head initial (4col): 10 direct .feed-card only 7 visible via Bili nth-of-type(n+9) → extension reveals only \#8 to reach 8 loaded head videos; \#9/\#10 stay hidden; old P starts row 3; no autofill scroll
+  ---
+  duration_ms: 1668.025
+  type: 'test'
+  ...
+# Subtest: v1.0.5 roll-head 换一换 (4col): clicking .feed-roll-btn .roll-btn replaces only the 10 feed-cards; new 1 login + 6 visible normal + 3 hidden normal → exactly 2 revealed to 8; old P pushed out of the first two rows
+ok 50 - v1.0.5 roll-head 换一换 (4col): clicking .feed-roll-btn .roll-btn replaces only the 10 feed-cards; new 1 login + 6 visible normal + 3 hidden normal → exactly 2 revealed to 8; old P pushed out of the first two rows
+  ---
+  duration_ms: 1193.9961
+  type: 'test'
+  ...
+# Subtest: v1.0.5 roll-head hidden ad guard: after second 换一换, an nth-hidden ad feed-card is promoVideos-hidden and never revealed; reveal skips it, shows only the next normal (\#9) to reach 8 and leaves \#10 hidden
+ok 51 - v1.0.5 roll-head hidden ad guard: after second 换一换, an nth-hidden ad feed-card is promoVideos-hidden and never revealed; reveal skips it, shows only the next normal (\#9) to reach 8 and leaves \#10 hidden
+  ---
+  duration_ms: 1422.4602
+  type: 'test'
+  ...
+# Subtest: v1.0.5 roll-head repeat / rerender: multiple 换一换 clicks cycle and re-reveal each fresh group; a same-group DOM rerender (new nodes) is re-filled; no stale markers accumulate
+ok 52 - v1.0.5 roll-head repeat / rerender: multiple 换一换 clicks cycle and re-reveal each fresh group; a same-group DOM rerender (new nodes) is re-filled; no stale markers accumulate
+  ---
+  duration_ms: 1054.0864
+  type: 'test'
+  ...
+# Subtest: v1.0.5 roll-head cleanup: banners off removes revealed markers and restores nth hiding; banners on re-reveals; master off also clears; navigation away clears; returning home re-reveals
+ok 53 - v1.0.5 roll-head cleanup: banners off removes revealed markers and restores nth hiding; banners on re-reveals; master off also clears; navigation away clears; returning home re-reveals
+  ---
+  duration_ms: 1300.9244
+  type: 'test'
+  ...
+# Subtest: v1.0.5 roll-head 5col: 12 feed-cards (nth-of-type n+12 hides the last 2) — initial 10 visible is already target; after 换一换 1 login + 9 visible normal + 2 hidden normal → reveal only 1 to target 10; repeat returns to no reveal
+ok 54 - v1.0.5 roll-head 5col: 12 feed-cards (nth-of-type n+12 hides the last 2) — initial 10 visible is already target; after 换一换 1 login + 9 visible normal + 2 hidden normal → reveal only 1 to target 10; repeat returns to no reveal
+  ---
+  duration_ms: 1508.2722
+  type: 'test'
+  ...
+# Subtest: v1.0.5 roll-head × v1.0.2 autofill fallback: head can only reach 6 loaded visible cards after revealing fb-v06 (login/skeleton not revealable) → exactly one autofill batch brings global visible to 8; no duplicate loop
+ok 55 - v1.0.5 roll-head × v1.0.2 autofill fallback: head can only reach 6 loaded visible cards after revealing fb-v06 (login/skeleton not revealable) → exactly one autofill batch brings global visible to 8; no duplicate loop
+  ---
+  duration_ms: 4087.377
+  type: 'test'
+  ...
+# Subtest: regression proof: v1.0.4 baseline after 换一换 shows only 6 new head videos and old P .bili-feed-card fills row 2 (bug); no reveal marker exists
+ok 56 - regression proof: v1.0.4 baseline after 换一换 shows only 6 new head videos and old P .bili-feed-card fills row 2 (bug); no reveal marker exists
+  ---
+  duration_ms: 2968.1269
+  type: 'test'
+  ...
+1..56
+# tests 56
 # suites 0
-# pass 48
+# pass 56
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 120464.4147
+# duration_ms 142062.5063

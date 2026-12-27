@@ -1,4 +1,4 @@
-/* BiliClean · 哔哩净化 v1.0.4 — hiding + small layout compensations.
+/* BiliClean · 哔哩净化 v1.0.5 — hiding + small layout compensations.
  * Everything is driven by attributes set from content.js, so switching a
  * category off removes the attribute and restores the page exactly. */
 
@@ -29,4 +29,13 @@
  * uniform (v1.0.1 fix; the .feed-card-only rule missed mixed children). */
 .container.is-version8[data-biliclean-feed-fixed] > * {
   margin-top: 0 !important;
+}
+
+/* v1.0.5: "换一换"/first-screen head group refill. Bilibili hides some direct
+ * .feed-card head items with nth-of-type display:none rules sized for the old
+ * carousel layout. content.js marks only the minimal set of loaded normal
+ * video cards needed (in DOM order) to reach columns x 2. The :not() guard
+ * ensures our own ad-hidden cards can never be revealed. */
+.container.is-version8[data-biliclean-feed-fixed] > .feed-card[data-biliclean-revealed]:not([data-biliclean-hidden]) {
+  display: block !important;
 }

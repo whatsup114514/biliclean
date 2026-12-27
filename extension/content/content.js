@@ -23,6 +23,7 @@
   const HIDDEN_ATTR = 'data-biliclean-hidden';
   const BANNER_ATTR = 'data-biliclean-banner-collapsed';
   const FEED_ATTR = 'data-biliclean-feed-fixed';
+  const REVEAL_ATTR = 'data-biliclean-revealed';
   const HEADER_OFFSET_VAR = '--biliclean-header-offset';
   const SCAN_DELAY_MS = 100;
   const URL_WATCH_MS = 400;
@@ -149,6 +150,7 @@
   }
 
   function clearLayoutHints() {
+    try { clearHeadReveals(); } catch (_) { /* ignore */ }
     for (const header of layoutHeaders) {
       header.removeAttribute(BANNER_ATTR);
       try { header.style.removeProperty(HEADER_OFFSET_VAR); } catch (_) { /* ignore */ }
@@ -156,6 +158,12 @@
     for (const feed of layoutFeeds) feed.removeAttribute(FEED_ATTR);
     layoutHeaders = new Set();
     layoutFeeds = new Set();
+  }
+
+  function clearHeadReveals() {
+    for (const el of Array.from(document.querySelectorAll('[' + REVEAL_ATTR + ']'))) {
+      el.removeAttribute(REVEAL_ATTR);
+    }
   }
 
   function applySelection(selected) {
@@ -655,6 +663,88 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* v1.0.5: homepage head .feed-card group reveal (换一换 / first screen) */
+  /* ------------------------------------------------------------------ */
+
+  function getDirectHeadFeedCards(grid) {
+    const cards = [];
+    if (!grid) return cards;
+    for (const child of Array.from(grid.children || [])) {
+      if (child.classList && child.classList.contains('feed-card')) cards.push(child);
+    }
+    return cards;
+  }
+
+  function countVisibleLoadedHeadVideos(headCards) {
+    let count = 0;
+    for (const feedCard of headCards) {
+      let cards = [];
+      try { cards = Array.from(feedCard.querySelectorAll('.bili-video-card')); } catch (_) { cards = []; }
+      for (const card of cards) {
+        if (getLoadedCardSignature(card) === null) continue;
+        if (!isAutofillCardVisible(card)) continue;
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  function feedCardHasLoadedVideo(feedCard) {
+    let cards = [];
+    try { cards = Array.from(feedCard.querySelectorAll('.bili-video-card')); } catch (_) { cards = []; }
+    for (const card of cards) {
+      if (getLoadedCardSignature(card) !== null) return true;
+    }
+    return false;
+  }
+
+  /**
+   * Bilibili's responsive CSS hides some direct head `.feed-card` items via
+   * `.container .feed-card:nth-of-type(n+9)` (4-col) / n+12 (5-col) because
+   * the carousel used to occupy the first two rows. With the carousel hidden,
+   * those loaded cards stay display:none and old `.bili-feed-card` P items
+   * rise into the first two rows. Every scan recomputes from scratch: clear
+   * our previous reveal marks, count visible loaded normal video cards in the
+   * DIRECT `.feed-card` group only, then reveal (DOM order) only the minimum
+   * Bili-CSS-hidden, not-ad-hidden, loaded normal cards needed to reach
+   * columns x 2. Revealed cards are never promoAd targets and only change
+   * visibility; hidden counts / GET_STATUS are untouched.
+   */
+  function applyHeadRevealHints() {
+    clearHeadReveals();
+    if (!settingsLoaded || !settings.enabled) return;
+    if (!isAutofillHomePath()) return;
+    const grid = document.querySelector('.container.is-version8[' + FEED_ATTR + ']');
+    if (!grid) return;
+    const columns = getAutofillColumns(grid);
+    if (!columns) return;
+    const target = columns * 2;
+    const headCards = getDirectHeadFeedCards(grid);
+    let visibleCount = countVisibleLoadedHeadVideos(headCards);
+    if (visibleCount >= target) return;
+
+    for (const feedCard of headCards) {
+      if (visibleCount >= target) break;
+      // Never revive a card our own hiding rules removed (ads, feed live...).
+      if (feedCard.closest('[' + HIDDEN_ATTR + ']')) continue;
+      let cs = null;
+      try { cs = window.getComputedStyle(feedCard); } catch (_) { cs = null; }
+      // Only cards hidden by Bilibili's own CSS (nth-of-type display:none).
+      if (!cs || cs.display !== 'none') continue;
+      if (!feedCardHasLoadedVideo(feedCard)) continue;
+      feedCard.setAttribute(REVEAL_ATTR, '1');
+      const after = countVisibleLoadedHeadVideos(headCards);
+      if (after <= visibleCount) {
+        // The reveal rule did not take effect (unexpected layout): revert and
+        // move on instead of accumulating marks or loop-revealing.
+        feedCard.removeAttribute(REVEAL_ATTR);
+        continue;
+      }
+      visibleCount = after;
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
   /* scan / counts                                                        */
   /* ------------------------------------------------------------------ */
 
@@ -710,6 +800,11 @@
       }
       applySelection(selected);
       applyLayoutHints(selected);
+      try {
+        applyHeadRevealHints();
+      } catch (_) {
+        try { clearHeadReveals(); } catch (__) { /* ignore */ }
+      }
       setCounts(summarize(selected));
       try { evaluateAutofill(); } catch (_) { autofillCancelAll(); }
     } catch (_) {
@@ -877,6 +972,7 @@
     window.addEventListener('pageshow', () => scheduleScan(0));
     window.addEventListener('pagehide', () => {
       try { autofillCancelAll(); } catch (_) { /* ignore */ }
+      try { clearHeadReveals(); } catch (_) { /* ignore */ }
     });
     window.addEventListener('load', () => scheduleScan(0), { once: true });
     document.addEventListener('visibilitychange', () => {

@@ -1,4 +1,4 @@
-# BiliClean · 哔哩净化 — 扩展实现（v1.0.4）
+# BiliClean · 哔哩净化 — 扩展实现（v1.0.5）
 
 这是可直接“加载已解压的扩展程序”的 Chrome Manifest V3 目录。用户安装、使用与隐私说明见仓库根目录的 `README.md`；接口、规则、验证证据与已知限制见 `../docs/IMPLEMENTATION.md`。
 
@@ -49,6 +49,10 @@
 ## v1.0.4 首页信息流混入的直播推荐卡
 
 首页 `.container.is-version8` 主推荐网格中出现的直播推荐卡（直接子项 `.bili-feed-card > .bili-live-card.is-rcmd`，没有 `.bili-video-card`）由 v1.0.4 归入 `promoVideos` 隐藏。规则是明确结构选择器 `.container.is-version8 .bili-feed-card > .bili-live-card.is-rcmd`，隐藏整个 `.bili-feed-card`（或外层 `.feed-card`）网格包装，使网格自然回流；**独立区域的普通 `.bili-live-card` 保持不变**。不按“直播中”文本或 `live.bilibili.com` 链接判定；不新增设置/消息。v1.0.2 首屏自动补齐只统计 `.bili-video-card`，不会把直播卡当作视频卡，隐藏直播 wrapper 后的缺口仍由现有补齐状态机处理。详见 `../docs/IMPLEMENTATION.md` §13。
+
+## v1.0.5 “换一换”/首屏 head `.feed-card` 组补齐
+
+点击首页“换一换”后 B 站只替换 direct `.feed-card`（head 组）10 个节点，其中部分新卡被 B 站 `nth-of-type(n+9)` 响应式规则 `display:none`（最初为轮播占位设计），v1.0.1 隐藏轮播后没放开；旧 `.bili-feed-card` P 项被顶进第二排，所以只看见 6 个新视频。v1.0.5 每次 scan 先清旧 `data-biliclean-revealed`，只统计 `.container.is-version8` 的**直接 `.feed-card` 子项**内可见已加载正常 `.bili-video-card`（排除 `data-biliclean-hidden`、登录引导卡、skeleton、P 区/直播卡），不足 `computed 列数×2` 时按 DOM 顺序对“被 B 站 CSS display:none 且含已加载正常视频卡”的 `.feed-card` 依次加 `data-biliclean-revealed="1"`，CSS 在 feed-fixed 下 `display:block !important`（`:not([data-biliclean-hidden])` 防复活），只揭到刚好达标。`banners` off/总开关 off/离开首页时清空属性；换一换替换整组后下一次 scan 自动重算，无需 click 监听。揭示只改可见性、不加入隐藏计数/不改消息/设置；v1.0.2 全局 autofill 仍按整体可见已加载 `.bili-video-card` 计数（揭示后若已达标就不 load-more）。详见 `../docs/IMPLEMENTATION.md` §14。
 
 ## 隐私
 

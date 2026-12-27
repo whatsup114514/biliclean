@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BiliClean v1.0.5 head 揭完仍不足 → v1.0.2 autofill 协同夹具（4 列）</title>
+  <link rel="stylesheet" href="/qa-layout.css">
+  <link rel="stylesheet" href="/qa-autofill.css">
+  <link rel="stylesheet" href="/qa-roll.css">
+</head>
+<body>
+  <div class="qa-above-fold" id="qa-above-fold">
+    <h1>head 揭完仍不足 → v1.0.2 自动补齐协同夹具（4 列）</h1>
+    <p>10 个 head .feed-card：前 7 槽 = 2 登录卡 + 5 正常视频；第 8 槽为隐藏正常视频（可揭 1）；第 9 槽隐藏登录卡、第 10 槽隐藏 skeleton（均不可揭）。揭后 head 可见 normal = 6 &lt; 8 → 才由 v1.0.2 自动补齐 1 批到 8。</p>
+  </div>
+  <div class="recommended-container_floor-aside">
+    <div class="container is-version8" id="layout-grid">
+      <div class="recommended-swipe" id="roll-fb-swipe" data-qa-card="swipe">
+        <div class="recommended-swipe-core">
+          <div class="swipe-card">推荐轮播 1（脱敏）</div>
+          <div class="swipe-card">推荐轮播 2（脱敏）</div>
+          <div class="swipe-card">推荐轮播 3（脱敏）</div>
+          <div class="swipe-card">推荐轮播 4（脱敏）</div>
+        </div>
+      </div>
+      <div class="feed-card" id="fb-login-1" data-qa-card="fb-login-1" data-qa-kind="login" data-qa-slot="1" data-qa-group="0">
+        <div class="qa-login-guide"><div class="qa-login-title">登录后收获更多精彩（脱敏）</div><div class="qa-login-desc">解锁更多感兴趣的内容</div><span class="qa-login-btn">立即登录</span></div>
+      </div>
+      <div class="feed-card" id="fb-v01" data-qa-card="fb-v01" data-qa-kind="normal" data-qa-slot="2" data-qa-group="0">
+        <div class="bili-video-card is-rcmd" data-qa-card="fb-v01" data-qa-kind="normal">
+          <div class="qa-thumb">fb-v01</div>
+          <h3 class="bili-video-card__info--tit">普通视频 fb-v01（脱敏）</h3>
+        </div>
+      </div>
+      <div class="feed-card" id="fb-v02" data-qa-card="fb-v02" data-qa-kind="normal" data-qa-slot="3" data-qa-group="0">
+        <div class="bili-video-card is-rcmd" data-qa-card="fb-v02" data-qa-kind="normal">
+          <div class="qa-thumb">fb-v02</div>
+          <h3 class="bili-video-card__info--tit">普通视频 fb-v02（脱敏）</h3>
+        </div>
+      </div>
+      <div class="feed-card" id="fb-v03" data-qa-card="fb-v03" data-qa-kind="normal" data-qa-slot="4" data-qa-group="0">
+        <div class="bili-video-card is-rcmd" data-qa-card="fb-v03" data-qa-kind="normal">
+          <div class="qa-thumb">fb-v03</div>
+          <h3 class="bili-video-card__info--tit">普通视频 fb-v03（脱敏）</h3>
+        </div>
+      </div>
+      <div class="feed-card" id="fb-v04" data-qa-card="fb-v04" data-qa-kind="normal" data-qa-slot="5" data-qa-group="0">
+        <div class="bili-video-card is-rcmd" data-qa-card="fb-v04" data-qa-kind="normal">
+          <div class="qa-thumb">fb-v04</div>
+          <h3 class="bili-video-card__info--tit">普通视频 fb-v04（脱敏）</h3>
+        </div>
+      </div>
+      <div class="feed-card" id="fb-v05" data-qa-card="fb-v05" data-qa-kind="normal" data-qa-slot="6" data-qa-group="0">
+        <div class="bili-video-card is-rcmd" data-qa-card="fb-v05" data-qa-kind="normal">
+          <div class="qa-thumb">fb-v05</div>
+          <h3 class="bili-video-card__info--tit">普通视频 fb-v05（脱敏）</h3>
+        </div>
+      </div>
+      <div class="feed-card" id="fb-login-2" data-qa-card="fb-login-2" data-qa-kind="login" data-qa-slot="7" data-qa-group="0">
+        <div class="qa-login-guide"><div class="qa-login-title">登录后收获更多精彩（脱敏）</div><div class="qa-login-desc">解锁更多感兴趣的内容</div><span class="qa-login-btn">立即登录</span></div>
+      </div>
+      <div class="feed-card" id="fb-v06" data-qa-card="fb-v06" data-qa-kind="normal" data-qa-slot="8" data-qa-group="0">
+        <div class="bili-video-card is-rcmd" data-qa-card="fb-v06" data-qa-kind="normal">
+          <div class="qa-thumb">fb-v06</div>
+          <h3 class="bili-video-card__info--tit">普通视频 fb-v06（脱敏）</h3>
+        </div>
+      </div>
+      <div class="feed-card" id="fb-login-3" data-qa-card="fb-login-3" data-qa-kind="login" data-qa-slot="9" data-qa-group="0">
+        <div class="qa-login-guide"><div class="qa-login-title">登录后收获更多精彩（脱敏）</div><div class="qa-login-desc">解锁更多感兴趣的内容</div><span class="qa-login-btn">立即登录</span></div>
+      </div>
+      <div class="feed-card" id="fb-skeleton" data-qa-card="fb-skeleton" data-qa-kind="skeleton" data-qa-slot="10" data-qa-group="0">
+        <div class="bili-video-card is-rcmd qa-skeleton-card" data-qa-card="fb-skeleton" data-qa-kind="skeleton"><div class="bili-video-card__skeleton"></div></div>
+      </div>
+      <div class="load-more-anchor" id="roll-fb-load-more" data-qa-card="load-more-anchor"><span class="qa-card-label">加载中…（load-more-anchor 脱敏）</span></div>
+    </div>
+  </div>
+  <script>
+    window.__QA_AUTOFILL_CONFIG = {
+      batches: [
+        [{ kind: 'normal' }, { kind: 'normal' }, { kind: 'ad' }],
+        [{ kind: 'normal' }, { kind: 'normal' }, { kind: 'normal' }, { kind: 'normal' }],
+        [{ kind: 'normal' }, { kind: 'normal' }, { kind: 'normal' }, { kind: 'normal' }]
+      ]
+    };
+  </script>
+  <script src="/qa-autofill.js"></script>
+</body>
+</html>
