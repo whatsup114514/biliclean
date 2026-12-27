@@ -75,6 +75,8 @@ export async function installFixtureRoutes(context) {
   const layoutCss = fs.readFileSync(path.join(path.dirname(FIXTURE_CSS), 'layout-bilibili.css'), 'utf8');
   const autofillCss = fs.readFileSync(path.join(path.dirname(FIXTURE_CSS), 'autofill.css'), 'utf8');
   const autofillJs = fs.readFileSync(path.join(path.dirname(FIXTURE_CSS), 'autofill.js'), 'utf8');
+  const fixedAdCss = fs.readFileSync(path.join(path.dirname(FIXTURE_CSS), 'fixed-ad.css'), 'utf8');
+  const fixedAdJs = fs.readFileSync(path.join(path.dirname(FIXTURE_CSS), 'fixed-ad.js'), 'utf8');
   const html = {
     home: fixtureHtml('home'),
     search: fixtureHtml('search'),
@@ -89,6 +91,7 @@ export async function installFixtureRoutes(context) {
     autofill5: fixtureHtml('autofill-5col'),
     autofill4NoAnchor: fixtureHtml('autofill-4col-noanchor'),
     autofillShort4: fixtureHtml('autofill-short-4col'),
+    fixedAd: fixtureHtml('fixed-ad'),
   };
   const handler = async (route) => {
     const req = route.request();
@@ -137,6 +140,14 @@ export async function installFixtureRoutes(context) {
       }
     } else if (host === 'www.bilibili.com' && p === '/qa-autofill-not-home.html') {
       body = html.autofill4;
+    } else if (p === '/qa-fixed-ad.css') {
+      body = fixedAdCss;
+      contentType = 'text/css; charset=utf-8';
+    } else if (p === '/qa-fixed-ad.js') {
+      body = fixedAdJs;
+      contentType = 'application/javascript; charset=utf-8';
+    } else if (host === 'www.bilibili.com' && p === '/' && url.searchParams.has('qa-fixed-ad')) {
+      body = html.fixedAd;
     } else if (p === '/favicon.ico') {
       status = 204;
       body = '';

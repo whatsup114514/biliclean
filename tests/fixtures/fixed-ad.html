@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BiliClean 首页右侧固定游戏广告图标回归夹具（脱敏）</title>
+  <link rel="stylesheet" href="/qa-fixed-ad.css">
+</head>
+<body>
+<div id="app">
+  <header class="qa-top">哔哩哔哩首页 · 右侧固定游戏广告图标夹具（脱敏）</header>
+  <main class="qa-content">
+    <h1>首页推荐流占位（脱敏）</h1>
+    <p>本页只用于验证右侧 palette-button-wrap 内 FixedAdCard 的关闭态 .btn-ad 是否被隐藏；所有内容为虚构。</p>
+    <p>链：palette-button-outer.palette-feed4 &gt; palette-button-inner &gt; palette-button-wrap &gt; fixed-card.is-bottom &gt; btn-ad（38×38）。旁边的 watchlater-pip-button、flexible-roll-btn、feed-roll-btn 是正常按钮，必须保留。</p>
+
+    <div class="qa-feed-roll-row">
+      <span>首页推荐区（换一换按钮位于此处，远离广告节点）</span>
+      <div class="feed-roll-btn" id="qa-feed-roll" role="button" tabindex="0" data-qa-normal-click="feed-roll" aria-label="换一换正常按钮">换一换</div>
+    </div>
+
+    <div class="qa-placeholder-grid" id="qa-placeholder-grid">
+      <div class="qa-placeholder-card">普通内容占位 1</div>
+      <div class="qa-placeholder-card">普通内容占位 2</div>
+      <div class="qa-placeholder-card">普通内容占位 3</div>
+      <div class="qa-placeholder-card">普通内容占位 4</div>
+      <div class="qa-placeholder-card">普通内容占位 5</div>
+      <div class="qa-placeholder-card">普通内容占位 6</div>
+      <div class="qa-placeholder-card">普通内容占位 7</div>
+      <div class="qa-placeholder-card">普通内容占位 8</div>
+    </div>
+
+    <!-- Non-palette controls: a scoped selector must NOT hide these. -->
+    <section class="qa-unrelated-tools" id="qa-unrelated-tools" aria-label="与广告无关的普通控件">
+      <span>普通控件（非广告）：</span>
+      <button type="button" class="btn-ad" id="qa-unrelated-btn-ad" data-qa-normal-click="unrelated-btn-ad" aria-label="普通工具按钮">普通工具</button>
+      <div class="fixed-card is-bottom" id="qa-unrelated-fixed-card"><span>普通说明卡（非广告）</span></div>
+    </section>
+  </main>
+
+  <!-- Real DOM chain: palette-button-outer.palette-feed4 > inner > wrap > fixed-card -->
+  <div class="palette-button-outer palette-feed4" id="qa-palette-outer">
+    <div class="palette-button-inner">
+      <div class="palette-button-wrap" id="qa-palette-wrap">
+        <!-- Closed / frequency-limited state: fixed-card contains btn-ad + line (+ hidden pop-ad when closed) -->
+        <div class="fixed-card is-bottom" id="qa-fixed-card" data-qa-ad-wrapper="fixed-card">
+          <div class="btn-ad" id="qa-btn-ad" data-qa-ad-click="btn-ad" role="button" tabindex="0" aria-label="游戏广告：三国志 王道天下">
+            <picture class="v-img ad-img">
+              <img class="ad-img" id="qa-btn-ad-img" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='38'%20height='38'%3E%3Crect%20width='38'%20height='38'%20fill='%2321406b'/%3E%3Ctext%20x='19'%20y='24'%20text-anchor='middle'%20font-size='10'%20fill='%23fff'%3EAD%3C/text%3E%3C/svg%3E" alt="三国志 王道天下 广告图标">
+            </picture>
+          </div>
+          <div class="line" id="qa-fixed-line" aria-hidden="true"></div>
+          <!-- Initial-state pop-ad inside fixed-card (before it is dismissed/replaced by btn-ad) -->
+          <div class="palette-button-adcard pop-ad" id="qa-fixed-pop-ad" data-qa-ad-click="fixed-pop-ad" role="button" tabindex="0" aria-label="游戏广告弹卡：三国志 王道天下">
+            <picture class="v-img ad-img">
+              <img class="ad-img" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='360'%20height='180'%3E%3Crect%20width='360'%20height='180'%20fill='%23b3d8ff'/%3E%3Ctext%20x='180'%20y='96'%20text-anchor='middle'%20font-size='22'%20fill='%23173a5e'%3E%E4%B8%89%E5%9B%BD%E5%BF%97%20%E7%8E%8B%E9%81%93%E5%A4%A9%E4%B8%8B%3C/text%3E%3C/svg%3E" alt="三国志 王道天下 弹卡广告图">
+            </picture>
+            <div class="detail-button">查看详情</div>
+            <div class="exit-icon" aria-hidden="true">×</div>
+          </div>
+        </div>
+
+        <!-- Normal palette buttons that must remain visible/clickable -->
+        <div class="watchlater-pip-button" id="qa-watchlater" data-qa-normal-click="watchlater" role="button" tabindex="0" aria-label="稍后再看">
+          <div class="watchlater-pip-button-inner-wrap"><div class="watchlater-pip-button-inner"><span>稍后</span></div></div>
+        </div>
+        <div class="flexible-roll-btn" id="qa-flexible-roll" data-qa-normal-click="flexible-roll" role="button" tabindex="0" aria-label="刷新内容">
+          <div class="flexible-roll-btn-inner"><span>刷新</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Initial state: the real .adcard portal is a transparent, pointer-events:none layer at body level. -->
+<div class="adcard" id="qa-adcard-portal">
+  <div class="fixed-card-inner">
+    <div class="palette-button-adcard is-bottom" id="qa-adcard-portal-card" data-qa-ad-click="adcard-portal" role="button" tabindex="0" aria-label="游戏广告大卡：三国志 王道天下">
+      <picture class="v-img ad-img">
+        <img class="ad-img" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='360'%20height='180'%3E%3Crect%20width='360'%20height='180'%20fill='%23b3d8ff'/%3E%3Ctext%20x='180'%20y='96'%20text-anchor='middle'%20font-size='22'%20fill='%23173a5e'%3E%E4%B8%89%E5%9B%BD%E5%BF%97%20%E7%8E%8B%E9%81%93%E5%A4%A9%E4%B8%8B%3C/text%3E%3C/svg%3E" alt="三国志 王道天下 大卡广告图">
+      </picture>
+      <div class="detail-button">查看详情</div>
+      <div class="exit-icon" aria-hidden="true">×</div>
+    </div>
+  </div>
+</div>
+
+<script src="/qa-fixed-ad.js"></script>
+</body>
+</html>

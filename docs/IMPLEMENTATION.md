@@ -1,6 +1,6 @@
-# BiliClean · 哔哩净化 — 实现笔记（v1.0.2）
+# BiliClean · 哔哩净化 — 实现笔记（v1.0.3）
 
-日期：2026-12-27（v1.0.2 首屏自动补齐；v1.0.1 布局修复于 2026-12-26）  
+日期：2026-12-27（v1.0.3 固定广告图标修复；v1.0.2 首屏自动补齐同日；v1.0.1 布局修复于 2026-12-26）  
 实现目录：`extension/`（唯一可加载目录）  
 本文件由 builder 维护，记录实现接口、判定规则、验证证据与已知限制。面向用户的安装/使用说明见根目录 `README.md`（由 lead 整合）。
 
@@ -8,11 +8,13 @@
 
 > **v1.0.2 变更摘要**：新增“首页首屏自动补齐”——仅在真实首页路径且 `banners` 隐藏了推荐轮播、`enabled` 为 true 时，测量 feed grid 列数与可见已加载普通视频卡数量，不足 `列数×2` 时用临时 anchor 位移 + `window` scroll 事件触发 B 站自己的 load-more，不改变 `scrollY`；有严格次数/冷却/取消上限，不新增存储设置或消息接口。其余规则/接口/默认设置/权限不变；版本号同步为 1.0.2（manifest、rules、popup、README、本文件）。
 
+> **v1.0.3 变更摘要**：修复首页右侧悬浮“换一换”下方的 38×38 游戏广告图标漏网。`PAGE_AD_SELECTORS` 新增作用域限定的 `.palette-button-wrap .fixed-card`（整块隐藏 B 站 `FixedAdCard` 组件在关闭/频次受限状态下的仅广告 wrapper，连同 `.btn-ad` / `.line` / 空壳）与 `.palette-button-wrap .btn-ad`（防御 fallback）。不改动 `.watchlater-pip-button` / `.flexible-roll-btn` / `.feed-roll-btn` / `.roll-btn`，也不匹配 palette 之外的独立 `.fixed-card` / `.btn-ad`。其余规则、接口、默认设置、权限不变；版本号同步为 1.0.3。
+
 ## 1. 交付文件
 
 | 文件 | 作用 |
 | --- | --- |
-| `extension/manifest.json` | MV3 清单；`version: 1.0.2`；`permissions: ["storage"]`；无 `host_permissions` / `tabs` / `webRequest` / cookies |
+| `extension/manifest.json` | MV3 清单；`version: 1.0.3`；`permissions: ["storage"]`；无 `host_permissions` / `tabs` / `webRequest` / cookies |
 | `extension/content/rules.js` | 纯规则层：设置归一化、候选收集、嵌套消解、计数（无副作用，暴露 `globalThis.BiliCleanRules`） |
 | `extension/content/content.js` | 内容脚本运行时：读取设置、写隐藏属性、观察 DOM/SPA、计数与消息、v1.0.2 首屏自动补齐状态机 |
 | `extension/content/content.css` | 隐藏规则与首页布局补偿（只由数据属性驱动） |
@@ -125,7 +127,7 @@
 ### 5.3 `pageAds`（站内广告位 / 播放页广告，默认开）
 
 - 选择器（任一命中；同一个元素被多个选择器命中只算一次）：
-  `.ad-report`, `.strip-ad`, `.left-banner`, `.right-bottom-banner`, `.ad-floor-exp`, `.ad-floor-cover`, `#slide_ad`, `.slide-ad-exp`, `.slide-gg`, `.video-card-ad-small`, `.video-page-special-card-small`, `.video-page-game-card-small`，以及本次真实首页实测新增的 `.palette-button-adcard`（右下角浮动广告卡，带 `pop-ad` / `ad-img` 的明确广告容器）。
+  `.ad-report`, `.strip-ad`, `.left-banner`, `.right-bottom-banner`, `.ad-floor-exp`, `.ad-floor-cover`, `#slide_ad`, `.slide-ad-exp`, `.slide-gg`, `.video-card-ad-small`, `.video-page-special-card-small`, `.video-page-game-card-small`，以及真实首页实测新增的 `.palette-button-adcard`（右下角浮动广告卡，带 `pop-ad` / `ad-img` 的明确广告容器）；**v1.0.3** 再新增 `.palette-button-wrap .fixed-card` 与 `.palette-button-wrap .btn-ad`（右侧固定广告组件的 btn-ad 图标状态，详见 §12）。
 - 隐藏的是元素自身（广告槽整个容器），不隐藏其父级推荐栏。当前视频页 E2E 隐藏到：`.ad-report.strip-ad.left-banner`、`#slide_ad.slide-ad-exp`、`.video-page-special-card-small`、`.ad-report.ad-floor-exp.right-bottom-banner`，共 4 个、与弹窗状态一致；推荐列表与播放器不受影响。`#slide_ad` 在无填充时高度本身为 0，仍作为已识别广告槽计数。
 - 不使用 `.video-page-card-small`（普通推荐卡）作为广告判据；只有它带 `creative_id`/cm 链接时才由 `promoVideos` 的投放链接规则处理。
 
@@ -337,3 +339,46 @@ Edge E2E 实测观察（未登录、实时页面会变，仅作一次运行证�
 - `pending` 以“可见无标题 `.bili-video-card`”近似 skeleton/加载占位；若 B 站改为无标题的正式卡（如纯图卡），settle 会用 2500ms 并在 3 次后 exhaust，可能延迟/漏补。
 - 状态 key 包含可见卡元素身份；若 B 站持续在不足状态下整体重建卡片（真实“换一换”或反复重渲染），每次新状态都会重新开始 3 次预算（这是“换一换后再次补齐”的前提）；DOM 不变时不会重启任何 timer。后台标签页计时器会被浏览器节流，补齐可能延后；用户回到前台后仍按状态机执行/取消。
 - synthetic `window` `scroll` 事件也会触发页面上其它监听 scroll 的逻辑（如懒加载图片/顶栏状态）；频率被严格限制（每次尝试最多 2 次、每不足状态最多 3 次），且不改 `scrollY`。
+
+## 12. v1.0.3 — 首页右侧 FixedAdCard 小图标漏网修复
+
+### 12.1 问题与源证据（2026-12-27）
+
+用户 2560×1600 截图显示：首页“换一换”下方有一个约 38–40px 的方形游戏广告图标（“三国志 王道天下”），点击会打开广告页，v1.0.2 没有隐藏它。
+
+Lead 提供的当前未登录首页 JS bundle `https://s1.hdslb.com/bfs/static/shanks/laputa-home/assets/index-48c13370.js` 中 `FixedAdCard` 组件已确认（builder 也已抓取该 bundle 独立复核）：
+
+- 组件根节点：`<div :class="['fixed-card', { 'is-bottom': !o.value }]">`，只在 `a.value || o.value`（大卡显示中或已关闭/频次受限后的小图标状态）存在。
+- **第一态（大卡）**：`Teleport to body` 渲染 `div.adcard > div.fixed-card-inner > div.palette-button-adcard.is-bottom`（内含 `v-img.ad-img`、`exit-icon`、`detail-button`）；同一根节点内还有 hover 用的 `.palette-button-adcard.pop-ad`。
+- **关闭/频次受限状态（`o.value=true`）**：根节点内渲染 `.btn-ad`（`onClick` 调 `window.open(jump_url)`，内含 `VImg.ad-img width=40 height=40`）以及 `.line`。真实 CSS（`index-9ad29398.css`）为 `.fixed-card .btn-ad[data-v-3f6f0f2e]{width:38px;height:38px;margin:6px 0;cursor:pointer;border-radius:8px}`、`.fixed-card .line...`；`.adcard` 是 `position:fixed; inset:0; background:transparent; pointer-events:none; z-index:10001` 的透明 portal 包装（`.fixed-card-inner` 100%×100%，`.palette-button-adcard` 才 `pointer-events:auto`）。
+- v1.0.2 live DOM（`https://www.bilibili.com/`，1280×800）实测：`.palette-button-wrap` 的子项为 `div.fixed-card.is-bottom`、`div.watchlater-pip-button`、`div.flexible-roll-btn.hidden.refresh`、`div.storage-box.hidden`、`div.to-top-btn.hidden.to-top`。该次未登录访问处于无 `.btn-ad` 的频次状态（`document.querySelectorAll('.btn-ad')` = 0），但 `FixedAdCard` 根 `.fixed-card.is-bottom` 仍在 DOM（v1.0.2 仅隐藏了其内 `.palette-button-adcard.pop-ad`，因此该根节点剩余高度为 0 或在小图标状态下留下 38px 可点按钮）。用户截图即后者的 `.btn-ad` 状态。
+- **根因**：`PAGE_AD_SELECTORS` 只有 `.palette-button-adcard`，没有覆盖 `FixedAdCard` 根 `.fixed-card`，也没有覆盖其 `.btn-ad` 图标态；`line` / 空壳自然也不会被隐藏。
+
+### 12.2 修复内容
+
+- 在 `extension/content/rules.js` 的 `PAGE_AD_SELECTORS` 末尾新增两条**作用域限定**选择器：
+  - `.palette-button-wrap .fixed-card`（主修复）：整块隐藏仅用于固定广告的 FixedAdCard wrapper，进而隐藏 `.btn-ad`（38×38）、`.line`、hover 的 `.palette-button-adcard.pop-ad` 和任何空壳；被隐藏的 wrapper 不占位（display:none !important），无需改 CSS。
+  - `.palette-button-wrap .btn-ad`（防御 fallback）：若未来/夹具只留下 `.btn-ad` 而缺少 `.fixed-card` 父级，仍在 palette 范围内隐藏并计一次。
+- 不采用全局 `.fixed-card` / `.btn-ad`；不涉及 `.watchlater-pip-button`、`.flexible-roll-btn`、`.feed-roll-btn`、`.roll-btn`、`.storage-box`、`.to-top-btn`；不使用任何广告文案/游戏名关键词。不扩大为 `.palette-button-outer` 范围（保持 lead 建议的 `palette-button-wrap` 上下文；live 与夹具中 fixed-card 都在 wrap 内）。
+- 三态覆盖：
+  1. 初始大卡 `.adcard` portal：其内 `.palette-button-adcard.is-bottom` 继续由 v1.0.2 的 `.palette-button-adcard` 隐藏（`.adcard` 自身是透明 fixed、`pointer-events:none` 的包装，不新增隐藏、不拦截点击、不占文档流）。
+  2. hover pop-ad：`.fixed-card` 外层被隐藏（pop-ad 嵌套，不再单独标 attr；仍不可见）；若 pop-ad 不在 fixed-card 内，仍由 `.palette-button-adcard` 规则命中。
+  3. 关闭/频次受限的 `.btn-ad` 小图标 + `.line`：`.fixed-card` 整块隐藏；`.btn-ad` 无法点击、无 rect；`line` 空壳一并消失。
+- 计数：`resolveCandidates` 保留最外层——`.palette-button-wrap .fixed-card` 与内部 `.btn-ad`/`.palette-button-adcard.pop-ad` 同时命中时，只对 `.fixed-card` 计 `pageAds` 1 次；`.palette-button-wrap .btn-ad` 是否被内部选中均不重复。portal 的 `.palette-button-adcard.is-bottom` 是独立目标，和 live v1.0.2 一样各计一次。live v1.0.3 观察 pageAds 仍为 2（`.fixed-card.is-bottom` + `.palette-button-adcard.is-bottom`），v1.0.2 为（`.palette-button-adcard.pop-ad` + `.palette-button-adcard.is-bottom`）——总数一致，只是第一项从嵌套 pop-ad 上移到外层 wrapper。
+- `pageAds:false` / 总开关关闭：现有 scan 会移除 `data-biliclean-hidden`，`fixed-card`、`btn-ad`、pop-ad、portal 大卡全部恢复可点；重新开启后重新隐藏。无新存储、消息、权限、设置。
+
+### 12.3 验证证据（builder，2026-12-27）
+
+环境：Windows，Node 22.17.1；Microsoft Edge 159.0.4402.78 headless + unpacked `extension/`；临时脚本在 `%TEMP%\biliclean-research`（未写入 `tests/`）。
+
+1. **jsdom rules/内容脚本测试** (`selftest-v103-fixed.cjs`, **33 条断言全过**)：构造完整三态 + 负例，初始隐藏 6 个 pageAds 根目标：`#fc-closed`（btn-ad+line，内部 btn-ad 无单独 attr）、`#fc-lineonly`（只有 line）、`#fc-empty`（无广告内容）、`#fc-hover`（pop-ad，内部无单独 attr）、portal `.palette-button-adcard.is-bottom`、loose `.palette-button-wrap .btn-ad`。断言：`#fc-closed` display none；`.watchlater-pip-button`、`.flexible-roll-btn`、`.feed-roll-btn`/`.roll-btn`、`.to-top-btn`、palette 外 `#neg-fixed`（`.fixed-card.is-bottom`）与 `#neg-loose`（`.btn-ad`）均保留且没有 hidden attr；`.adcard` 透明 wrapper 保留但子项隐藏；`pageAds:false` → hidden 全清 0、全部恢复；`pageAds:true` → 6 个根重新隐藏；`enabled:false` → 全恢复；`enabled:true` → 6 个重新隐藏，总计恰 6 个 attr。
+2. **Edge 真实渲染夹具测试** (`verify-v103-fixed.cjs`, **15 条断言全过**)：本地 route 到 `https://www.bilibili.com/?qa-fixed-ad=1`，真实扩展的 content script 与 content.css 生效。初始 `[data-biliclean-hidden]` = 6 个（同上），`#fc-closed` computed `display:none`、rect 0×0，`#btn-ad` 无 rect 不可见，hover pop-ad / portal 大卡 / loose btn-ad 均不可见；`.watchlater-pip-button`、`.feed-roll-btn`/`.roll-btn` 可见可点；palette 外的 `#neg-fc` 与 `#neg-btn` 可见可点；`GET_STATUS` pageAds=6。`pageAds:false` → hidden 0，`#fc-closed`/`#btn-ad`/portal 大卡/loose 按钮显示（#btn-ad 38×38），真实点击 `#btn-ad` 触发 `window.open('https://ad.example/landing')`，点击 watchlater/roll/neg-btn 正常；`pageAds:true` → 6 个根再次隐藏、btn-ad 0×0、不触发 open；`enabled:false` → hidden 0 恢复；`enabled:true` → 再次隐藏；正常按钮与 negatives 始终可见。
+3. **live 页面注入验证** (`verify-v103-live.cjs`)：v1.0.3 加载未登录 `https://www.bilibili.com/` 后，原有 `.palette-button-wrap > .fixed-card.is-bottom` 已带 `data-biliclean-hidden="pageAds"` 且 display none / rect 0；v1.0.2 的嵌套 `.palette-button-adcard.pop-ad` 不再单独带 attr（外层 fixed-card 胜，仍被祖先隐藏）；portal `.palette-button-adcard.is-bottom` 保持 hidden；`.adcard` 仍为透明 `pointer-events:none` wrapper；`.watchlater-pip-button`、`.feed-roll-btn`/`.roll-btn`、`.flexible-roll-btn`、`.storage-box`、`.to-top-btn` 均无 hidden attr、保持原可见性。向 palette wrap 注入 `div.fixed-card.is-bottom > .btn-ad(38×38, click→window.open) + .line`，600ms 内被扫描识别：`hiddenAttr=pageAds`、display none、fixed-card/btn-ad rect 均 0，`GET_STATUS` pageAds 2→3（只多 1），`total` 11→12；`pageAds:false` 后属性移除、fixed-card 恢复 display block、btn-ad 38×38，Playwright 真实点击成功调用 `window.open('https://ad.example/injected')`；`pageAds:true` 后重新 hidden / rect 0 / 无打开；隐藏后 palette 顶部的 `elementFromPoint` 不再落在广告上；页面 `pageerror` 0。
+4. 回归：`node --check` 5 个 JS 仍全过；旧 jsdom 66/65 断言与 banner 范围用例全过；manifest JSON/14 个引用/permissions `["storage"]`/无 host_permissions；版本同步 manifest/rules VERSION/popup HTML 与 JS fallback/css 注释/README/本文件 = 1.0.3（extension 内历史段落保留 v1.0.1/v1.0.2 修复说明与旧版本号）。
+
+### 12.4 v1.0.3 新增限制 / 注意
+
+- 修复依赖 `.palette-button-wrap` 上下文与 `.fixed-card` / `.btn-ad` 类名（当前 bundle `FixedAdCard` 与 live DOM 已验证）。若 B 站把 FixedAdCard 移出 palette wrap 或换类名，该广告图标会再次漏网；因为只做 scoped 匹配，不会误伤 palette 外的同名学生控件。`palette-button-wrap` 内若未来出现非广告的 `.fixed-card` / `.btn-ad` 也会被隐藏（当前该组件只属于 FixedAdCard）。
+- `.adcard` 的透明 fixed 全屏 wrapper 本身不隐藏（保留 pointer-events:none 的原行为）；其内唯一可见的 `.palette-button-adcard.is-bottom` 已被隐藏。若 B 站未来把 `.adcard` 的 pointer-events 改回 auto 或加入可见背景，需要再评估是否把 portal 外层加入规则。
+- 不同登录态/实验组可能选择 FixedAdCard 的其他状态；本次未登录 live 没有 `.btn-ad` 节点，用 live 注入状态 + 本地真实结构夹具验证三态；未获得真实“三国志”广告投放时的截图证据。
+- 不按广告文案/游戏名过滤；不处理其它未知类的悬浮图标；不拦截网络请求（图标资源仍可能被下载，只是不显示、不占位、不可点）。

@@ -188,7 +188,7 @@
   }
 
   function renderVersion() {
-    let version = '1.0.2';
+    let version = '1.0.3';
     try {
       const manifest = chrome.runtime.getManifest();
       if (manifest && manifest.version) version = manifest.version;

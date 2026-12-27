@@ -15,7 +15,7 @@
 (function initBiliCleanRules(global) {
   'use strict';
 
-  const VERSION = '1.0.2';
+  const VERSION = '1.0.3';
   const STORAGE_KEY = 'settings';
   const CATEGORIES = Object.freeze(['promoVideos', 'banners', 'pageAds', 'courseCards']);
   // Lower number wins when two enabled categories point at the exact same target.
@@ -67,6 +67,11 @@
 
   // Explicit ad slots (video page, bangumi page, ...). Kept in sync with
   // PROJECT_BRIEF plus the live-validated floating `.palette-button-adcard`.
+  // v1.0.3: Bilibili's homepage `FixedAdCard` component renders its closed /
+  // frequency-limited state as `.fixed-card` (holding `.btn-ad` + `.line`)
+  // inside the side palette. Hide the whole ad-only wrapper (and `.btn-ad` as
+  // a defensive scoped fallback); never a bare page-wide `.fixed-card` /
+  // `.btn-ad`, so other palette buttons and unrelated controls stay intact.
   const PAGE_AD_SELECTORS = Object.freeze([
     '.ad-report',
     '.strip-ad',
@@ -80,7 +85,9 @@
     '.video-card-ad-small',
     '.video-page-special-card-small',
     '.video-page-game-card-small',
-    '.palette-button-adcard'
+    '.palette-button-adcard',
+    '.palette-button-wrap .fixed-card',
+    '.palette-button-wrap .btn-ad'
   ]);
 
   // Homepage banners / carousels / promotion slots.

@@ -1,0 +1,179 @@
+/*
+ * v1.0.3 fixed game-ad icon regression fixture styles.
+ * The structure mirrors the live Bilibili home DOM observed on 2026-12-26:
+ *   body > .adcard > .fixed-card-inner > .palette-button-adcard.is-bottom
+ *   .palette-button-outer.palette-feed4 > .palette-button-inner >
+ *     .palette-button-wrap > .fixed-card.is-bottom > .palette-button-adcard.pop-ad
+ * and the closed / frequency-limited state:
+ *   .palette-button-wrap > .fixed-card.is-bottom > .btn-ad(38x38) > img.ad-img
+ *                                          > .line
+ * Sizes/selectors for .btn-ad (38x38), .line (16px rule), the fixed palette at
+ * bottom-right and the transparent .adcard portal (pointer-events:none) follow
+ * the public home stylesheet.  All text is synthetic.
+ */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  min-height: 1250px;
+  font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  color: #18191c;
+  background: #fff;
+}
+.qa-top { padding: 16px 26px; border-bottom: 1px solid #e3e5e7; font-weight: 700; font-size: 17px; }
+.qa-content { max-width: 1120px; margin: 0 auto; padding: 24px 26px 120px; }
+.qa-content h1 { margin: 0 0 10px; font-size: 21px; line-height: 1.4; }
+.qa-content p { margin: 0 0 8px; color: #61666d; line-height: 1.7; }
+.qa-feed-roll-row { display: flex; justify-content: space-between; align-items: center; margin: 22px 0 12px; color: #61666d; }
+.feed-roll-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 92px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 18px;
+  background: #00aeec;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+  z-index: 3;
+}
+.qa-placeholder-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 12px; }
+.qa-placeholder-card { height: 196px; border-radius: 8px; background: #eef1f5; display: flex; align-items: center; justify-content: center; color: #61666d; }
+.qa-unrelated-tools { margin-top: 26px; padding: 14px; border: 1px dashed #c9cdd4; border-radius: 8px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.qa-unrelated-tools .btn-ad {
+  width: auto;
+  height: 32px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid #9aa4b2;
+  border-radius: 6px;
+  background: #fff;
+  color: #18191c;
+  cursor: pointer;
+  font: inherit;
+}
+.qa-unrelated-tools .fixed-card {
+  width: auto;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 8px 14px;
+  margin: 0;
+  border: 1px solid #c9cdd4;
+  border-radius: 6px;
+  background: #f7f8fa;
+  color: #18191c;
+  font-size: 12px;
+}
+
+/* ---- adcard portal: real CSS is a transparent, non-intercepting fixed layer ---- */
+.adcard {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  background: transparent;
+  pointer-events: none;
+  transform: translateZ(0);
+}
+.adcard .fixed-card-inner { position: relative; width: 100%; height: 100%; }
+
+/* ---- fixed right-hand palette (position:fixed like the live page) ---- */
+.palette-button-outer { position: fixed; right: 24px; bottom: 30px; z-index: 10002; pointer-events: none; }
+.palette-button-inner { position: relative; pointer-events: none; }
+.palette-button-wrap {
+  position: relative;
+  width: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+  text-align: center;
+}
+.palette-button-wrap > * { flex: 0 0 auto; }
+.fixed-card { width: 40px; display: flex; flex-direction: column; align-items: center; position: relative; }
+.fixed-card .btn-ad {
+  width: 38px;
+  height: 38px;
+  margin: 6px 0;
+  cursor: pointer;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #21406b;
+  background: #21406b;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fixed-card .btn-ad .ad-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fixed-card .line { margin: 12px; width: 16px; border-top: 1px solid #c9cdd4; }
+.watchlater-pip-button,
+.flexible-roll-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid #c9cdd4;
+  background: #fff;
+  color: #18191c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  line-height: 1.1;
+  cursor: pointer;
+  position: relative;
+  z-index: 3;
+}
+
+/* ---- the big ad cards (the old adcard states that v1.0.2 already hid) ---- */
+.palette-button-adcard {
+  position: absolute;
+  bottom: 30px;
+  width: 360px;
+  height: 180px;
+  z-index: 10001;
+  border-radius: 8px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  pointer-events: auto;
+  overflow: hidden;
+  background: linear-gradient(135deg, #d7ecff, #b3d8ff);
+  border: 1px solid #8cc2ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #173a5e;
+  font-size: 18px;
+  font-weight: 700;
+}
+.palette-button-adcard .ad-img,
+.palette-button-adcard .ad-img img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.palette-button-adcard .detail-button {
+  position: absolute;
+  left: 24px;
+  bottom: 16px;
+  width: 160px;
+  height: 40px;
+  border-radius: 8px;
+  background: #fff;
+  color: #18191c;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 40px;
+  text-align: center;
+}
+.palette-button-adcard .exit-icon {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+}
+.adcard .palette-button-adcard.is-bottom { right: 90px; bottom: 30px; }
+.fixed-card .pop-ad { top: -70px; right: 50px; bottom: auto; width: 360px; height: 180px; }
+.fixed-card .pop-ad .detail-button { display: block; }

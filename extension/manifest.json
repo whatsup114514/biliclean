@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "BiliClean · 哔哩净化",
   "short_name": "BiliClean",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "隐藏哔哩哔哩网页版中的商业广告与明确推广位，保留正常视频和原有页面功能。",
   "minimum_chrome_version": "120",
   "permissions": [
