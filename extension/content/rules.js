@@ -15,7 +15,7 @@
 (function initBiliCleanRules(global) {
   'use strict';
 
-  const VERSION = '1.0.1';
+  const VERSION = '1.0.2';
   const STORAGE_KEY = 'settings';
   const CATEGORIES = Object.freeze(['promoVideos', 'banners', 'pageAds', 'courseCards']);
   // Lower number wins when two enabled categories point at the exact same target.

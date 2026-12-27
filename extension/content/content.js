@@ -27,6 +27,18 @@
   const SCAN_DELAY_MS = 100;
   const URL_WATCH_MS = 400;
 
+  /* Homepage first-screen auto-fill (v1.0.2). Only when the recommended
+   * carousel is hidden we temporarily bring `.load-more-anchor` into view and
+   * dispatch scroll events to let Bilibili load another batch. All numbers are
+   * deliberately bounded: a shortage episode gets at most 3 attempts. */
+  const AUTOFILL_SETTLE_MS = 700;
+  const AUTOFILL_SKELETON_SETTLE_MS = 2500;
+  const AUTOFILL_SCROLL_GAP_MS = 250;
+  const AUTOFILL_MAX_SCROLLS_PER_ATTEMPT = 2;
+  const AUTOFILL_MAX_ATTEMPTS = 3;
+  const AUTOFILL_RETRY_DELAYS_MS = [800, 1200];
+  const AUTOFILL_ANCHOR_PROPS = ['position', 'transform', 'opacity', 'pointer-events', 'z-index'];
+
   let settings = Rules.normalizeSettings(null);
   let settingsLoaded = false;
   let counts = Rules.createCounts();
@@ -40,6 +52,17 @@
   let layoutFeeds = new Set();
   let domObserver = null;
   let urlWatchTimer = null;
+
+  const autofillCardIds = new WeakMap();
+  let autofillNextCardId = 1;
+  const autofillState = {
+    phase: 'idle', // idle | settling | pulsing | retrying | exhausted
+    key: null,
+    grid: null,
+    attempts: 0,
+    timer: null,
+    pulse: null // { anchor, savedStyle, events } while the temporary anchor styles are applied
+  };
 
   /* ------------------------------------------------------------------ */
   /* tiny helpers                                                         */
@@ -233,6 +256,405 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* homepage first-screen auto-fill                                     */
+  /* ------------------------------------------------------------------ */
+
+  function isAutofillHomePath() {
+    try {
+      const host = String(location.hostname || '').toLowerCase();
+      const pathname = String(location.pathname || '/');
+      return (host === 'www.bilibili.com' || host === 'bilibili.com') &&
+        (pathname === '/' || pathname === '/index.html' || pathname === '/index.shtml');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function autofillCardId(card) {
+    let id = autofillCardIds.get(card);
+    if (!id) {
+      id = autofillNextCardId;
+      autofillNextCardId += 1;
+      autofillCardIds.set(card, id);
+    }
+    return id;
+  }
+
+  function isAutofillCardVisible(card) {
+    if (!card || card.nodeType !== 1) return false;
+    try {
+      if (card.closest && card.closest('[' + HIDDEN_ATTR + ']')) return false;
+    } catch (_) {
+      return false;
+    }
+    let node = card;
+    while (node && node.nodeType === 1) {
+      if (node.hasAttribute && node.hasAttribute('hidden')) return false;
+      let cs = null;
+      try { cs = window.getComputedStyle(node); } catch (_) { cs = null; }
+      if (cs && (cs.display === 'none' || cs.visibility === 'hidden' || cs.visibility === 'collapse')) return false;
+      node = node.parentElement;
+    }
+    return true;
+  }
+
+  /**
+   * Loaded-card signature, or null for a skeleton/placeholder. We prefer
+   * Bilibili's real title node; the fallbacks keep simple local fixtures and
+   * future minor markup changes working without ever counting skeletons.
+   */
+  function getLoadedCardSignature(card) {
+    let title = '';
+    try {
+      const titleEl = card.querySelector('.bili-video-card__info--tit');
+      if (titleEl) title = String(titleEl.textContent || titleEl.getAttribute('title') || '').replace(/\s+/g, ' ').trim();
+      if (!title) {
+        const heading = card.querySelector('h1, h2, h3, h4');
+        if (heading) title = String(heading.textContent || '').replace(/\s+/g, ' ').trim();
+      }
+      if (!title) {
+        const titledLink = card.querySelector('a[title]');
+        if (titledLink) title = String(titledLink.getAttribute('title') || '').replace(/\s+/g, ' ').trim();
+      }
+      if (!title && card.querySelector('.bili-video-card__skeleton')) return null;
+      if (!title) {
+        const image = card.querySelector('img[alt]');
+        if (image) title = String(image.getAttribute('alt') || '').trim();
+      }
+      if (!title) title = String(card.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+    } catch (_) {
+      return null;
+    }
+    if (!title) return null;
+    let href = '';
+    try {
+      const link = card.querySelector('a[href]');
+      if (link) href = link.getAttribute('href') || '';
+    } catch (_) { href = ''; }
+    return title + '|' + href;
+  }
+
+  function parseGridColumnCount(template) {
+    if (!template || template === 'none') return 0;
+    const text = String(template).trim();
+    if (!text || text === 'none') return 0;
+    // In a real browser the computed value is already resolved into pixel
+    // tracks; some non-browser DOM implementations keep `repeat(N, ...)`.
+    const repeatMatch = text.match(/^repeat\(\s*(\d+)\s*,/i);
+    if (repeatMatch) {
+      const count = parseInt(repeatMatch[1], 10);
+      return count > 0 && count < 50 ? count : 0;
+    }
+    let count = 0;
+    let token = '';
+    let depth = 0;
+    for (let i = 0; i < text.length; i += 1) {
+      const ch = text.charAt(i);
+      if (ch === '(' || ch === '[') depth += 1;
+      else if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
+      if (/\s/.test(ch) && depth === 0) {
+        if (token) { count += 1; token = ''; }
+      } else {
+        token += ch;
+      }
+    }
+    if (token) count += 1;
+    return count > 0 && count < 50 ? count : 0;
+  }
+
+  function getAutofillColumns(grid) {
+    try {
+      const cs = window.getComputedStyle(grid);
+      if (!cs || (cs.display !== 'grid' && cs.display !== 'inline-grid')) return 0;
+      return parseGridColumnCount(cs.gridTemplateColumns);
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  function findAutofillAnchor(grid) {
+    if (!grid) return null;
+    for (const child of Array.from(grid.children || [])) {
+      if (!child.classList || !child.classList.contains('load-more-anchor')) continue;
+      try {
+        const cs = window.getComputedStyle(child);
+        if (!cs || cs.display === 'none' || cs.visibility === 'hidden' || cs.visibility === 'collapse') return null;
+      } catch (_) {
+        return null;
+      }
+      return child;
+    }
+    return null;
+  }
+
+  function collectAutofillCards(grid) {
+    const loaded = [];
+    let pending = 0;
+    let nodes = [];
+    try { nodes = Array.from(grid.querySelectorAll('.bili-video-card')); } catch (_) { nodes = []; }
+    for (const card of nodes) {
+      if (!isAutofillCardVisible(card)) continue;
+      const signature = getLoadedCardSignature(card);
+      if (signature === null) {
+        pending += 1;
+        continue;
+      }
+      loaded.push({ el: card, marker: autofillCardId(card) + ':' + signature });
+    }
+    return { loaded, pending };
+  }
+
+  /**
+   * Measure whether the current page needs a first-screen refill. Returns null
+   * unless settings are on, we are on the real homepage path, the hidden
+   * carousel has marked this grid, and the grid exposes a positive column
+   * count. Column-count fallback is intentionally absent: guessing here would
+   * risk starting scroll-triggered loading on an unknown layout.
+   */
+  function measureAutofill() {
+    if (!settingsLoaded || !settings.enabled) return null;
+    if (!isAutofillHomePath()) return null;
+    let grids;
+    try { grids = document.querySelectorAll('[' + FEED_ATTR + ']'); } catch (_) { return null; }
+    if (!grids || grids.length === 0) return null;
+    let grid = null;
+    for (const el of Array.from(grids)) {
+      if (el && el.isConnected && el.classList && el.classList.contains('container') && el.classList.contains('is-version8')) {
+        grid = el;
+        break;
+      }
+    }
+    if (!grid) {
+      for (const el of Array.from(grids)) {
+        if (el && el.isConnected) { grid = el; break; }
+      }
+    }
+    if (!grid) return null;
+    let swipe = null;
+    try { swipe = grid.querySelector('.recommended-swipe'); } catch (_) { swipe = null; }
+    if (!swipe || !swipe.hasAttribute(HIDDEN_ATTR)) return null;
+
+    const columns = getAutofillColumns(grid);
+    if (!columns) return null;
+    const target = columns * 2;
+    const info = collectAutofillCards(grid);
+    const anchor = findAutofillAnchor(grid);
+    const signature = info.loaded.map((item) => item.marker).join('\n');
+    const stateKey = [
+      columns,
+      target,
+      info.loaded.length,
+      info.pending,
+      anchor ? 'a' : 'n',
+      signature
+    ].join('|');
+    return {
+      grid,
+      columns,
+      target,
+      count: info.loaded.length,
+      pending: info.pending,
+      anchor,
+      stateKey
+    };
+  }
+
+  function dispatchAutofillScroll() {
+    try { window.dispatchEvent(new Event('scroll')); } catch (_) { /* ignore */ }
+  }
+
+  function snapshotAutofillAnchorStyle(anchor) {
+    const saved = [];
+    for (const name of AUTOFILL_ANCHOR_PROPS) {
+      saved.push({
+        name,
+        value: anchor.style.getPropertyValue(name),
+        priority: anchor.style.getPropertyPriority(name)
+      });
+    }
+    return saved;
+  }
+
+  function restoreAutofillAnchorStyle(anchor, saved) {
+    if (!anchor || !anchor.style || !saved) return;
+    for (const entry of saved) {
+      try {
+        if (entry.value === '') anchor.style.removeProperty(entry.name);
+        else anchor.style.setProperty(entry.name, entry.value, entry.priority);
+      } catch (_) { /* ignore */ }
+    }
+    // If the anchor had no inline style at all, remove the now-empty attribute
+    // too so the DOM is byte-for-byte back to its original state.
+    if (saved.hadStyleAttribute === false) {
+      try {
+        if ((anchor.getAttribute('style') || '').trim() === '') anchor.removeAttribute('style');
+      } catch (_) { /* ignore */ }
+    }
+  }
+
+  function applyAutofillAnchorStyle(anchor, grid) {
+    const rect = anchor.getBoundingClientRect();
+    const gridRect = grid.getBoundingClientRect();
+    const viewportHeight = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
+    let targetTop = gridRect.top + 8;
+    if (viewportHeight > 0) {
+      const bottomLimit = viewportHeight - Math.max(0, rect.height) - 8;
+      if (bottomLimit >= 8) targetTop = Math.min(targetTop, bottomLimit);
+      else targetTop = 8;
+    }
+    if (!Number.isFinite(targetTop) || targetTop < 8) targetTop = 8;
+    let shift = rect.top - targetTop;
+    if (!Number.isFinite(shift)) shift = 0;
+    anchor.style.setProperty('position', 'relative', 'important');
+    anchor.style.setProperty('transform', 'translateY(' + (-shift) + 'px)', 'important');
+    anchor.style.setProperty('opacity', '0', 'important');
+    anchor.style.setProperty('pointer-events', 'none', 'important');
+    anchor.style.setProperty('z-index', '-1', 'important');
+  }
+
+  function autofillClearTimer() {
+    if (autofillState.timer !== null) {
+      clearTimeout(autofillState.timer);
+      autofillState.timer = null;
+    }
+  }
+
+  function autofillRestoreAnchor() {
+    if (!autofillState.pulse) return;
+    const pulse = autofillState.pulse;
+    autofillState.pulse = null;
+    restoreAutofillAnchorStyle(pulse.anchor, pulse.savedStyle);
+  }
+
+  function autofillCancelAll() {
+    autofillClearTimer();
+    autofillRestoreAnchor();
+    autofillState.phase = 'idle';
+    autofillState.key = null;
+    autofillState.grid = null;
+    autofillState.attempts = 0;
+  }
+
+  function autofillSchedule(delay, handler) {
+    autofillClearTimer();
+    autofillState.timer = setTimeout(() => {
+      autofillState.timer = null;
+      try {
+        handler();
+      } catch (_) {
+        autofillCancelAll();
+      }
+    }, delay);
+  }
+
+  function autofillFinishAttempt() {
+    autofillRestoreAnchor();
+    if (autofillState.attempts >= AUTOFILL_MAX_ATTEMPTS) {
+      autofillState.phase = 'exhausted';
+      return;
+    }
+    autofillState.phase = 'retrying';
+    const index = Math.min(Math.max(autofillState.attempts - 1, 0), AUTOFILL_RETRY_DELAYS_MS.length - 1);
+    autofillSchedule(AUTOFILL_RETRY_DELAYS_MS[index], autofillOnRetryTimer);
+  }
+
+  function autofillStartAttempt(ctx) {
+    autofillState.attempts += 1;
+    const anchor = ctx && ctx.anchor;
+    if (!anchor || !anchor.isConnected) {
+      autofillFinishAttempt();
+      return;
+    }
+    const savedStyle = snapshotAutofillAnchorStyle(anchor);
+    savedStyle.hadStyleAttribute = anchor.hasAttribute('style');
+    try {
+      applyAutofillAnchorStyle(anchor, ctx.grid);
+    } catch (_) {
+      restoreAutofillAnchorStyle(anchor, savedStyle);
+      autofillFinishAttempt();
+      return;
+    }
+    autofillState.phase = 'pulsing';
+    autofillState.pulse = { anchor, savedStyle, events: 1 };
+    dispatchAutofillScroll();
+    autofillSchedule(AUTOFILL_SCROLL_GAP_MS, autofillOnPulseTimer);
+  }
+
+  function autofillOnSettleTimer() {
+    if (autofillState.phase !== 'settling') return;
+    let ctx = null;
+    try { ctx = measureAutofill(); } catch (_) { ctx = null; }
+    if (!ctx || ctx.count >= ctx.target || ctx.stateKey !== autofillState.key || ctx.grid !== autofillState.grid) {
+      evaluateAutofill();
+      return;
+    }
+    autofillStartAttempt(ctx);
+  }
+
+  function autofillOnRetryTimer() {
+    if (autofillState.phase !== 'retrying') return;
+    let ctx = null;
+    try { ctx = measureAutofill(); } catch (_) { ctx = null; }
+    if (!ctx || ctx.count >= ctx.target || ctx.stateKey !== autofillState.key || ctx.grid !== autofillState.grid) {
+      evaluateAutofill();
+      return;
+    }
+    if (autofillState.attempts >= AUTOFILL_MAX_ATTEMPTS) {
+      autofillState.phase = 'exhausted';
+      return;
+    }
+    autofillStartAttempt(ctx);
+  }
+
+  function autofillOnPulseTimer() {
+    if (autofillState.phase !== 'pulsing' || !autofillState.pulse) return;
+    let ctx = null;
+    try { ctx = measureAutofill(); } catch (_) { ctx = null; }
+    if (!ctx || ctx.count >= ctx.target || ctx.stateKey !== autofillState.key || ctx.grid !== autofillState.grid) {
+      // Already satisfied (or no longer eligible): stop before dispatching
+      // another scroll event and restore the anchor's original inline style.
+      evaluateAutofill();
+      return;
+    }
+    if (autofillState.pulse.events < AUTOFILL_MAX_SCROLLS_PER_ATTEMPT) {
+      autofillState.pulse.events += 1;
+      dispatchAutofillScroll();
+      autofillSchedule(AUTOFILL_SCROLL_GAP_MS, autofillOnPulseTimer);
+      return;
+    }
+    autofillFinishAttempt();
+  }
+
+  /**
+   * Called after every full scan (and only then). It never creates a timer
+   * for an unchanged exhausted shortage; a new shortage state (new cards,
+   * "换一换", new column count, anchor appearing, ...) starts a new episode.
+   */
+  function evaluateAutofill() {
+    let ctx = null;
+    try { ctx = measureAutofill(); } catch (_) { ctx = null; }
+    if (!ctx || ctx.count >= ctx.target) {
+      autofillCancelAll();
+      return;
+    }
+    const sameState = autofillState.key === ctx.stateKey && autofillState.grid === ctx.grid;
+    if (!sameState) {
+      autofillClearTimer();
+      autofillRestoreAnchor();
+      autofillState.key = ctx.stateKey;
+      autofillState.grid = ctx.grid;
+      autofillState.attempts = 0;
+      autofillState.phase = 'settling';
+      autofillSchedule(ctx.pending > 0 ? AUTOFILL_SKELETON_SETTLE_MS : AUTOFILL_SETTLE_MS, autofillOnSettleTimer);
+      return;
+    }
+    if (autofillState.phase === 'idle') {
+      autofillState.phase = 'settling';
+      autofillSchedule(ctx.pending > 0 ? AUTOFILL_SKELETON_SETTLE_MS : AUTOFILL_SETTLE_MS, autofillOnSettleTimer);
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
   /* scan / counts                                                        */
   /* ------------------------------------------------------------------ */
 
@@ -289,10 +711,12 @@
       applySelection(selected);
       applyLayoutHints(selected);
       setCounts(summarize(selected));
+      try { evaluateAutofill(); } catch (_) { autofillCancelAll(); }
     } catch (_) {
       // Absolute fail-open. Never thrash the console on every mutation.
       try { clearHiddenAttributes(); } catch (_) { /* ignore */ }
       try { clearLayoutHints(); } catch (_) { /* ignore */ }
+      try { autofillCancelAll(); } catch (_) { /* ignore */ }
       setCounts(Rules.createCounts());
     } finally {
       scanInProgress = false;
@@ -320,6 +744,7 @@
     // Route changed: the old page's counts must not leak into the new one.
     // Clear marks, publish zero, then let the (possibly still updating) DOM
     // trigger a fresh scan. A fresh scan immediately follows anyway.
+    autofillCancelAll();
     clearHiddenAttributes();
     clearLayoutHints();
     setCounts(Rules.createCounts());
@@ -450,6 +875,9 @@
     window.addEventListener('biliclean:locationchange', handleHistorySignal, true);
     window.addEventListener('resize', () => scheduleScan(150), { passive: true });
     window.addEventListener('pageshow', () => scheduleScan(0));
+    window.addEventListener('pagehide', () => {
+      try { autofillCancelAll(); } catch (_) { /* ignore */ }
+    });
     window.addEventListener('load', () => scheduleScan(0), { once: true });
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) scheduleScan(0);
@@ -483,6 +911,7 @@
           getStatus,
           getSettings: () => Object.assign({}, settings),
           getLastScanReason: () => lastScanReason,
+          getAutofillPhase: () => autofillState.phase,
           rescan: () => { scanNow('manual'); return getStatus(); }
         }
       });

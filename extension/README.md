@@ -1,4 +1,4 @@
-# BiliClean · 哔哩净化 — 扩展实现（v1.0.1）
+# BiliClean · 哔哩净化 — 扩展实现（v1.0.2）
 
 这是可直接“加载已解压的扩展程序”的 Chrome Manifest V3 目录。用户安装、使用与隐私说明见仓库根目录的 `README.md`；接口、规则、验证证据与已知限制见 `../docs/IMPLEMENTATION.md`。
 
@@ -37,6 +37,10 @@
 ## v1.0.1 修复
 
 隐藏首页轮播后，`.container.is-version8` 的直接子项会混合出现 `.feed-card` / `.bili-feed-card` / `.bili-video-card` / `.load-more-anchor`；B 站自带的 `nth-of-type` 规则仍会给非 `.feed-card` 子项加 22/40px 的 `margin-top`，造成同排卡片高低不一。v1.0.1 在 `data-biliclean-feed-fixed` 存在时对所有直接子项统一 `margin-top: 0 !important`，并让该属性只随被隐藏的 `.recommended-swipe` 添加/移除；`banners` 或总开关关闭后不加属性、不改网格间距。
+
+## v1.0.2 首屏自动补齐
+
+仅当首页推荐轮播被 `banners` 隐藏（`.container.is-version8[data-biliclean-feed-fixed]`，且 `.recommended-swipe` 仍带 `data-biliclean-hidden`）、`settings.enabled` 且当前路径是首页时：按 grid 计算列数，目标 = 列数×2（4 列 8，5 列 10）；统计 grid 内**可见、已加载**的 `.bili-video-card`（有非空标题；隐藏广告、skeleton 占位、banner、anchor 不计）。不足时先等测量状态稳定（默认 700ms；有可见未加载占位时 2500ms），然后给 `.container.is-version8 > .load-more-anchor` 临时设置 `position:relative; transform:translateY(-shift); opacity:0; pointer-events:none; z-index:-1` 并派发 `window` 的 `scroll` 事件（最多每次 2 回、间隔 250ms、临时样式保持 500ms 后/达标即恢复原 inline 值），从而让 B 站自己的加载器加载下一批而不改变 `scrollY`。每个不足状态最多 3 次尝试（失败间隔 800ms / 1200ms），随后 exhausted 停表；卡片身份/数量、列数或 anchor 变化（含“换一换”）会开始新一轮。`banners` off、总开关 off、非首页路径、非 grid 或没有 anchor 都不会触发/立即清理，没有新增存储设置或消息接口。更精确的阈值与验证见 `../docs/IMPLEMENTATION.md` §11。
 
 ## 隐私
 

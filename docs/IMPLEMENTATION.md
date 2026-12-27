@@ -1,18 +1,20 @@
-# BiliClean · 哔哩净化 — 实现笔记（v1.0.1）
+# BiliClean · 哔哩净化 — 实现笔记（v1.0.2）
 
-日期：2026-12-26（v1.0.1 布局修复同日）  
+日期：2026-12-27（v1.0.2 首屏自动补齐；v1.0.1 布局修复于 2026-12-26）  
 实现目录：`extension/`（唯一可加载目录）  
 本文件由 builder 维护，记录实现接口、判定规则、验证证据与已知限制。面向用户的安装/使用说明见根目录 `README.md`（由 lead 整合）。
 
 > **v1.0.1 变更摘要**：修复隐藏首页轮播后、grid 直接子项类型混合时（`.feed-card` / `.bili-feed-card` / `.bili-video-card` / `.load-more-anchor`）同排卡片顶边错位 22/40px 的问题。补偿 CSS 从只作用于 `> .feed-card` 改为作用于 `.container.is-version8[data-biliclean-feed-fixed] > *`；`data-biliclean-feed-fixed` 只由当前仍被隐藏的 `.recommended-swipe` 驱动，不再依赖容器里必须还有 `.feed-card`。其余接口、消息、默认设置、权限均不变；版本号同步为 1.0.1（manifest、rules、popup、README、本文件）。
 
+> **v1.0.2 变更摘要**：新增“首页首屏自动补齐”——仅在真实首页路径且 `banners` 隐藏了推荐轮播、`enabled` 为 true 时，测量 feed grid 列数与可见已加载普通视频卡数量，不足 `列数×2` 时用临时 anchor 位移 + `window` scroll 事件触发 B 站自己的 load-more，不改变 `scrollY`；有严格次数/冷却/取消上限，不新增存储设置或消息接口。其余规则/接口/默认设置/权限不变；版本号同步为 1.0.2（manifest、rules、popup、README、本文件）。
+
 ## 1. 交付文件
 
 | 文件 | 作用 |
 | --- | --- |
-| `extension/manifest.json` | MV3 清单；`version: 1.0.1`；`permissions: ["storage"]`；无 `host_permissions` / `tabs` / `webRequest` / cookies |
+| `extension/manifest.json` | MV3 清单；`version: 1.0.2`；`permissions: ["storage"]`；无 `host_permissions` / `tabs` / `webRequest` / cookies |
 | `extension/content/rules.js` | 纯规则层：设置归一化、候选收集、嵌套消解、计数（无副作用，暴露 `globalThis.BiliCleanRules`） |
-| `extension/content/content.js` | 内容脚本运行时：读取设置、写隐藏属性、观察 DOM/SPA、计数与消息 |
+| `extension/content/content.js` | 内容脚本运行时：读取设置、写隐藏属性、观察 DOM/SPA、计数与消息、v1.0.2 首屏自动补齐状态机 |
 | `extension/content/content.css` | 隐藏规则与首页布局补偿（只由数据属性驱动） |
 | `extension/content/page-hook.js` | MAIN world 的极小导航钩子：监听 `history.pushState/replaceState` 并派发 `biliclean:locationchange` DOM 事件；不访问 `chrome.*` |
 | `extension/background/service-worker.js` | 首次安装写入默认 settings；通过 `sender.tab.id` 维护每标签页角标；`tabs.onUpdated` 清/刷角标 |
@@ -255,3 +257,83 @@ Edge E2E 实测观察（未登录、实时页面会变，仅作一次运行证�
 10. **浏览器范围**：只面向桌面 Chromium 120+ Chrome/Edge；Firefox/Safari 未测。`world:"MAIN"` 需要 Chrome 111+。HTTP 匹配仅为本地 fixture 支持，不代表产品支持 B 站 HTTP 旧端。
 11. **自动角标对账**：service worker 在 `tabs.onUpdated complete` 发 `GET_STATUS` 对账，在 B 站搜索页多次 loading 的场景中修复了角标为空的竞态；如页面在 complete 之后才懒加载广告，仍由 `BILICLEAN_COUNT` 消息更新。角标上限显示 999+。
 12. **测试边界**：builder 自测使用 jsdom（合成真实结构夹具）与 live Edge E2E；独立验收用例、夹具和 QA 报告由 QA 负责（`tests/`、`docs/QA-REPORT.md`）。真实 action popup 的 ready 状态在本机未由 builder 的 Playwright 获取（CDP 能看到 target，但 `context.pages()` 未暴露），由 QA 的 CDP E2E 独立验证。
+
+## 11. v1.0.2 — 首页首屏自动补齐
+
+### 11.1 需求与范围
+
+用户反馈：刚打开首页、尚未滚动时，隐藏推广后只看到 6 个普通视频（4 列×2 行应 8 个），希望自动让 B 站补齐，而不是留空。v1.0.2 在**仅首页**做“如果推荐网格首屏可见普通视频卡不足 `列数×2`，自动触发下一批 load-more”的补齐；没有新增存储设置、没有新增消息类型、没有改变原有计数/隐藏规则。
+
+严格触发条件（`measureAutofill()` 全部满足才进入状态机）：
+
+1. `settingsLoaded && settings.enabled === true`；
+2. **首页路径**：`location.hostname` 为 `www.bilibili.com` 或 `bilibili.com`，且 `location.pathname` 为 `/`、`/index.html`、`/index.shtml`。query/hash 不影响（`https://www.bilibili.com/?qa-autofill=4col` 可用）；**非首页路径即使 DOM 含完整首页结构（`.container.is-version8`、隐藏 `.recommended-swipe`、`data-biliclean-feed-fixed`）也不会补齐**；
+3. 存在带 `data-biliclean-feed-fixed` 的 grid（优先 `.container.is-version8`），且其内部 `.recommended-swipe` 仍带 `data-biliclean-hidden`（即当前 `banners` 确实隐藏了推荐轮播；`banners:false` / 总开关关 / 路由切换后该属性会被现有扫描移除）；
+4. grid 的 computed `display` 为 `grid` / `inline-grid`，且 `grid-template-columns` 能解析出 ≥1 列（Chrome 下为已解析的 px 轨道；也兼容未解析的 `repeat(N, ...)`）。算不出列数则 fail-open 不补。
+
+### 11.2 目标与计数口径
+
+- `columns = 解析 grid-template-columns 的轨道数`（1–49 才接受，异常值视为无法识别）。
+- `target = columns × 2`：4 列 → 8，5 列 → 10；其它正列数同理（如 2 列 → 4，3 列 → 6）。
+- `count` 只数 grid 内 `querySelectorAll('.bili-video-card')` 中满足以下条件的卡：
+  - 自身及祖先不在 `[data-biliclean-hidden]` 中，祖先/自身无 `hidden`，computed `display !== none`、`visibility !== hidden/collapse`；
+  - **已加载**：有非空 `.bili-video-card__info--tit` 文本（或该节点的 `title` 属性）；简化夹具 fallback 为非空 `h1–h4` / `a[title]`；无标题但在 `.bili-video-card__skeleton` 内的占位返回 null；最后 fallback 到非空 `img[alt]` / 非空 textContent（仅对没有 skeleton 的简化卡）。
+- 隐藏广告卡（祖先带 `data-biliclean-hidden`）、skeleton/无标题占位、`load-more-anchor`、`floor-single-card`、banner、推荐轮播都不计入 count。
+- `pending` = grid 内可见、没有已加载标题的 `.bili-video-card` 数（skeleton/占位）；进入状态 key，用于延长 settle。
+- `stateKey` = `columns | target | count | pending | anchor是否存在 | 每张已加载卡的(WeakMap 元素ID + ':' + 标题 + '|' + href)` 拼接。元素 ID 在 DOM 替换后重新生成，标题相同的新节点也算新状态（覆盖“换一换”原样重建）。
+- 若 `count >= target`：状态机 `autofillCancelAll()`（清 timer、恢复临时样式），不排任何 timer；所以 8 张正常/4 列或 10 张/5 列不再加载；`promoVideos:false` 时广告可见变为 8 张也自然不补。
+
+### 11.3 状态机 / 阈值 / 取消重试
+
+实现位于 `content/content.js` 的 autofill 段落，状态 `autofillState.phase ∈ idle | settling | pulsing | retrying | exhausted`，每时刻至多一个 timeout（`autofillState.timer`）。
+
+| 项 | 值/行为 |
+| --- | --- |
+| 初始 settle | 状态 key 首次出现/变化后 **700ms** 不变化才开始首次尝试；若 `pending > 0`（有可见未加载占位/skeleton）则 settle 延长为 **2500ms**；任何状态 key 变化（含 skeleton 变成已加载、列数变化、anchor 出现/消失、卡片新增/替换）都会取消原 timer、恢复 anchor、`attempts=0` 并重新 settle。避免加载中只有 skeleton 时误触发。 |
+| 每次尝试 | 给 grid 的直接子项 `.load-more-anchor` 保存并临时设置 5 个 inline 属性（important）：`position:relative; transform:translateY(-shift px); opacity:0; pointer-events:none; z-index:-1`；立即 `window.dispatchEvent(new Event('scroll'))`，250ms 后再派发一次；临时样式保持 **500ms** 后恢复。`shift = anchorRect.top − targetTop`，`targetTop` 取 grid top+8，并夹在视口内（`8 ≤ targetTop ≤ innerHeight − anchorHeight − 8`，不可行时取 8）。不改 `scrollY`/滚动位置、不用 `position:fixed`、不 remove DOM。 |
+| 提前取消第二次 scroll | 250ms 的第二次事件前重新 `measureAutofill()`：若 `count ≥ target`、状态 key 变化或条件失效，则先 `evaluateAutofill()`（会清 timer、恢复 anchor style、不再派发第二个 scroll）。实测 QA 夹具第一批 2 正常+1 广告追加后（30ms 后），只派发 **1 次 scroll** 就提前结束。 |
+| 尝试次数 | 每个不足状态最多 **3 次**；第 1 次失败后等 **800ms** 第 2 次，第 2 次失败后等 **1200ms** 第 3 次；第 3 次失败（或 anchor 缺失）→ `exhausted`，无 timer、无 scroll、anchor style 已恢复。从状态首次进入不足起：有 anchor 约 0.7+0.5+0.8+0.5+1.2+0.5 ≈ **4.2s** 后完全静默；无 anchor 不发 scroll，约 0.7+0.8+1.2 ≈ **2.7s** 后 exhausted。 |
+| 完成 | 任意一次扫描/250ms 复查测到 `count ≥ target` → `autofillCancelAll()`：清 timer、恢复 anchor 原 inline 属性值/priority（原无 style 属性则移回无属性）、`attempts=0`；不会继续派发 scroll/加载。 |
+| 条件失效 | `enabled:false`、`banners:false`（`feed-fixed` 被移除/`.recommended-swipe` 不再隐藏）、总开关/路由/SPA 导航、无 grid、列数无法解析 → `autofillCancelAll()`；`onNavigated()` 与 `pagehide` 也主动清理。扫描顶层异常/自动补齐异常同样 fail-open 并清理。 |
+| 再次不足 | 达标后若 DOM 减少/替换（“换一换”、B 站重填）→ 新 stateKey（元素 ID/标题集合变化）→ 重新 settle 700ms → 再次最多 3 次尝试。exhausted 状态下若 DOM/状态不变则永不重启，只有状态 key 变化才重新开始。 |
+| 时间上限/防泄漏 | 全局没有 interval（除既有 400ms URL watch）；autofill 只有一个 timeout，所有分支均 `autofillClearTimer()`；`autofillCancelAll()` 总能恢复 anchor。无 anchor 时 `autofillStartAttempt` 计入一次尝试并走同样的重试/耗尽路径，不派发 scroll。 |
+
+实现细节（便于复核）：
+
+- `snapshotAutofillAnchorStyle` / `restoreAutofillAnchorStyle` 保存 5 个属性的原值+priority，并记录原 `style` 属性是否存在；原无 `style` 时恢复会 `removeAttribute('style')`，DOM 回到 byte-level 原样。
+- autofill 只在 `scanNow()` 成功后调用 `evaluateAutofill()`；定时回调里会重新 `measureAutofill()`，不依赖过期状态。
+- 触发 scroll 只用 `window.dispatchEvent(new Event('scroll'))`（与 B 站自己的 window scroll listener 对齐）；不向 `document` 派发、不调用 `window.scrollTo`。
+- 没有新增 DOM 标记（anchor 只临时 inline style）、没有新增存储键/消息类型；`window.__biliClean.getAutofillPhase()` 仅作为 isolated-world 调试只读接口。
+- 首页路径判断对 autofill 单独严格实现（`isAutofillHomePath`）；`Rules.isHomeContext()` 的结构 fallback 仍用于既有 `banners` 规则（v1.0.1 行为未改）。因此非首页路径上的完整首页 DOM 仍可能被 `banners` 隐藏轮播，但**不会**触发 autofill。
+
+### 11.4 验证证据（2026-12-27，builder）
+
+测试环境：Edge 159.0.4402.78 headless persistent context + unpacked `extension/`；QA 的本地夹具 `tests/fixtures/autofill-{4col,5col,4col-noanchor,short-4col}.html` + `autofill.js` 由 Playwright route 在真实 `https://www.bilibili.com/` 源上应答（未改 tests/）。验证脚本：`%TEMP%\biliclean-research\verify-autofill.cjs`、`verify-autofill-extra.cjs`。
+
+| 场景 | 实测结果 |
+| --- | --- |
+| 4 列 @1280 `?qa-autofill=4col`（初始 6 正常 + 2 隐藏广告，anchor top 864 < 视口 800） | 初始 `visible=6, batches=0, scrollEvents=0`；自动在约 **0.65s** 后完成 1 批（批次 2 正常+1 广告）；下一扫描隐藏新广告后 `visible=8`；最终 `batches=1, loadRequests=1, scrollEvents=1`，再等 2.6s 无新增；`scrollY=maxScrollY=0`；anchor `style=null, position=static, transform=none, top=1112`（恢复折下）；页面 errors=[] |
+| 5 列 @1440 `?qa-autofill=5col`（初始 8 正常 + 2 隐藏广告） | 初始 visible=8 (<target 10)；自动 1 批后先 11（新广告尚未被扫描隐藏）再 10；最终 `batches=1, scrollEvents=1, visible=10`；再等 2.4s 稳定，scrollY=0，anchor 恢复 |
+| 4 列 no-anchor `?qa-autofill=4col&qa-mode=noanchor` | 4.5s 后 `scrollEvents=0, batches=0, visible=6, loadRequests=0`；`scrollY=0`（无 anchor 走 3 次失败计数并 exhausted，不发 scroll） |
+| stall `?qa-autofill=4col&qa-mode=stall`（anchor 可见但不追加） | 观察到恰好 `scrollEvents=6`（3 次×2）；`batches=0, visible=6, loadRequests=0`；+1.6s 时 anchor `style=null, position=static, transform=none, inViewport=false`；+3.8s 后 scrollEvents 仍为 6；`scrollY=0` |
+| 换一换（成功补齐后点 `#qa-refresh-feed`，`grid.replaceChildren` 原样重建 6 可见 + 2 广告） | 重置后 `visible=6`；自动重新 1 批 → 新广告隐藏后 `visible=8`；`batches` 从 1→2，`scrollEvents` 从 1→2；再等 2.2s 无新增；anchor 恢复；scrollY=0 |
+| 非首页路径 `https://www.bilibili.com/qa-autofill-not-home.html?qa-autofill=4col`（DOM 与首页夹具相同） | 3.3s 后 `batches=0, scrollEvents=0, visible=6`；无任何补齐（banner 结构仍需隐藏，但 autofill 严格按 pathname 拒绝） |
+| `banners:false` @4 列夹具 | `feedFixed=false`、`batches=0, scrollEvents=0, visible=6`（广告仍由 promoVideos 隐藏），scrollY=0；不补 |
+| 总开关 `enabled:false` @ short-4col（6 正常、无广告） | `feedFixed=false, batches=0, scrollEvents=0, visible=6`；+1.6s 后仍 0 事件；不补 |
+| `promoVideos:false` @4 列（广告可见 → 8 张） | visible=8（target=8），`batches=0, scrollEvents=0`，scrollY=0；不补 |
+| 8 正常卡 @4 列（用 5col 夹具在 1280 视口 = 8 可见、4 列） | 等待 2.6s：`visible=8, batches=0, scrollEvents=0`；不额外加载 |
+| 动态改宽度：8 正常 @4 列 → 1440（5 列） | 1280 时 0 批；setViewport 1440 后 target=10、visible=8<10 → 自动 1 批到 visible=10、scrollEvents=1；再等 2.2s 稳定；改回 1280 后 10≥8 不再加载 |
+| 中途关闭 banners（stall 模式下首次 scroll 后） | 立即 `anchor.style=null, position=static, transform=none`、`feedFixed=false`；此后 2.3s 无更多 scrollEvents（保持 1）、scrollY=0 |
+| 达成后关闭总开关 | 无额外加载（batches 保持 1），scrollY 保持 0 |
+| live 首页（未登录）1280/1440 各等待 5s | `feedFixed=true`，anchor `style=null/position=static`，`scrollY=0`；`loadedVisible=18`（1280 目标 8、1440 目标 10，均达标故未触发）；pageerrors=0；现有隐藏/角标正常（1280 total 12 = banners 9 + pageAds 2 + promoVideos 1；1440 total 14 = banners 9 + pageAds 1 + promoVideos 4） |
+
+回归：`node --check`（5 个 JS）全部通过；旧 jsdom 内容脚本 66 断言、popup 65 断言、banner 范围用例（含 autofill 初始化时为 null/island）全部通过；manifest 引用/权限仍为 `["storage"]`、无 host_permissions；v1.0.2 版本号已同步 manifest / `BiliCleanRules.VERSION` / popup 静态与 fallback / README / 本文件。QA 的独立旧版 known-bad proof（v1.0.1 zip 上 6 卡不补）由 QA 执行。
+
+### 11.5 v1.0.2 新增已知限制
+
+- 补齐依赖 B 站 `.load-more-anchor` + window scroll listener 的加载器行为；若 B 站改版或加载器不从 synthetic scroll 加载，最多按 3 次尝试后静默 exhausted，不报错、不永久轮询。真实登录态下“8 槽 - 2 广告 = 6 正常”的完整用户场景未能由未登录 live 复现（未登录 live 初始 loadedVisible 已 ≥18），用 QA 的本地真实结构夹具验证。
+- 仅当 `display:grid` 且可解析列数时才补齐；无法识别列数的布局 fail-open，不会猜列数。
+- `target = 列数×2`；若首页该网格混入非 `.bili-video-card` 的其他推荐（如直播卡、floor 卡）不会被计入 count，因此在少数登录/实验分组下可能比“视觉上的 8 个槽”多加载一批（任务允许额外 ≥target 正常卡，不隐藏）。
+- `pending` 以“可见无标题 `.bili-video-card`”近似 skeleton/加载占位；若 B 站改为无标题的正式卡（如纯图卡），settle 会用 2500ms 并在 3 次后 exhaust，可能延迟/漏补。
+- 状态 key 包含可见卡元素身份；若 B 站持续在不足状态下整体重建卡片（真实“换一换”或反复重渲染），每次新状态都会重新开始 3 次预算（这是“换一换后再次补齐”的前提）；DOM 不变时不会重启任何 timer。后台标签页计时器会被浏览器节流，补齐可能延后；用户回到前台后仍按状态机执行/取消。
+- synthetic `window` `scroll` 事件也会触发页面上其它监听 scroll 的逻辑（如懒加载图片/顶栏状态）；频率被严格限制（每次尝试最多 2 次、每不足状态最多 3 次），且不改 `scrollY`。

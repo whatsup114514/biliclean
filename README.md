@@ -4,7 +4,7 @@
 
 **把注意力留给真正想看的内容。**
 
-BiliClean（当前版本 **v1.0.1**）是一款面向桌面 Chrome / Edge 的 **Manifest V3** 扩展，用于隐藏哔哩哔哩网页版中的商业广告、带明确广告标记的推广视频与推广位。它只处理页面上的广告标记，不按标题、UP 主或内容喜好猜测，也不修改视频播放器、评论和弹幕。
+BiliClean（当前版本 **v1.0.2**）是一款面向桌面 Chrome / Edge 的 **Manifest V3** 扩展，用于隐藏哔哩哔哩网页版中的商业广告、带明确广告标记的推广视频与推广位。它只处理页面上的广告标记，不按标题、UP 主或内容喜好猜测，也不修改视频播放器、评论和弹幕。
 
 GitHub 仓库：[whatsup114514/biliclean](https://github.com/whatsup114514/biliclean)　｜　[Releases](https://github.com/whatsup114514/biliclean/releases)
 
@@ -16,6 +16,7 @@ GitHub 仓库：[whatsup114514/biliclean](https://github.com/whatsup114514/bilic
 - **首页横幅与轮播**：隐藏首页顶部横幅、推荐轮播与分区推广卡，同时保留顶部导航、频道栏和普通视频卡片。
 - **页面广告位**：隐藏视频页、番剧页等位置标注明确的站内广告槽和浮动广告卡。
 - **搜索课程推广**：隐藏搜索结果网格中的付费课程商品卡（链接含 `/cheese/play/`），可在弹窗中单独关闭。
+- **首页首屏自动补齐**：隐藏首页轮播与推广后，如果首屏推荐不足两行（4 列时即 8 个普通视频卡），会临时把 `.load-more-anchor` 移入视口并触发 B 站自己的懒加载，不改变页面滚动位置；补到目标数量后立即停止。
 - **即时可控**：总开关加四个分类开关，切换立即生效，刷新后保留设置；弹窗显示当前页面各分类的清理数量，工具栏角标同步显示当前标签页的清理总数。
 - **本地运行**：不发起网络请求，不加载远程代码，不收集或上传任何浏览数据。
 
@@ -26,6 +27,12 @@ GitHub 仓库：[whatsup114514/biliclean](https://github.com/whatsup114514/bilic
 > 截图来自离线测试页面与真实 Edge 扩展环境；画面中的视频与账号均为脱敏夹具内容。
 
 ## 更新记录
+
+### v1.0.2
+
+- 新增首页首屏自动补齐：隐藏推广后可见视频卡不足“当前列数 × 2”（4 列为 8、5 列为 10）时，自动触发 B 站下一批推荐加载至目标数量；不滚动页面，加载后恢复 `.load-more-anchor` 的原样式与位置。
+- 自动补齐只在首页、启用扩展且隐藏了推荐轮播后生效；每次不足状态最多 3 次尝试，目标达到、关闭开关、切换路由或加载不响应时都会停止或静默。
+- 新增 17 项首页补齐与夹具检查（6 项 unit + 11 项真实 Edge E2E），并用 v1.0.1 基线验证旧版 6 卡不补、新版可补齐。
 
 ### v1.0.1
 
@@ -42,7 +49,7 @@ GitHub 仓库：[whatsup114514/biliclean](https://github.com/whatsup114514/bilic
 
 ### 使用发布包（推荐）
 
-1. 下载发布包 [BiliClean-v1.0.1.zip](dist/BiliClean-v1.0.1.zip)（也可从 [GitHub Release](https://github.com/whatsup114514/biliclean/releases/tag/v1.0.1) 下载；校验值见 [dist/SHA256SUMS.txt](dist/SHA256SUMS.txt)）。
+1. 下载发布包 [BiliClean-v1.0.2.zip](dist/BiliClean-v1.0.2.zip)（也可从 [GitHub Release](https://github.com/whatsup114514/biliclean/releases/tag/v1.0.2) 下载；校验值见 [dist/SHA256SUMS.txt](dist/SHA256SUMS.txt)）。
 2. 将 zip 解压到一个独立文件夹，确认文件夹内直接包含 `manifest.json`。
 3. 在 Chrome 地址栏打开 `chrome://extensions`，打开右上角的 **开发者模式**，点击 **加载已解压的扩展程序**，选择第 2 步的文件夹。Edge 对应页面为 `edge://extensions`。
 4. 点击浏览器工具栏的拼图图标，将 **BiliClean · 哔哩净化** 固定到工具栏。
@@ -56,7 +63,7 @@ GitHub 仓库：[whatsup114514/biliclean](https://github.com/whatsup114514/bilic
 
 ### 从旧版升级
 
-将新版 `extension/` 文件夹（或新解压的发布包）替换到之前加载的位置，然后在 `chrome://extensions` 点击 BiliClean 卡片上的“重新加载”，再刷新已打开的哔哩哔哩页面。弹窗标题栏应显示 `v1.0.1`。
+将新版 `extension/` 文件夹（或新解压的发布包）替换到之前加载的位置，然后在 `chrome://extensions` 点击 BiliClean 卡片上的“重新加载”，再刷新已打开的哔哩哔哩页面。弹窗标题栏应显示 `v1.0.2`。
 
 ## 使用
 
@@ -109,6 +116,7 @@ BiliClean 宁愿漏掉一条不认识的广告，也不隐藏正常内容。规�
 - **计数含义**：显示的是“被隐藏的最外层 DOM 目标数量”，不是视觉上的广告位数；懒加载占位、预创建且高度为 0 的广告槽也可能计 1。嵌套广告只计一次。
 - **弹窗提示**：为了保持权限最小化，不申请 `tabs` 或站点权限；无法读取 URL 时，无法区分“非 B 站页面”和“已打开 B 站但内容脚本不可达”，会显示同时涵盖两种情况的刷新提示。
 - **布局补偿**：v1.0.1 修复了隐藏首页推荐轮播后，混合卡片类型的直接子项导致的行内错位，并保留顶部导航高度补偿。仍依赖 `.container.is-version8` 与直接子项的 `margin-top` 结构；窄屏/移动端未适配，站点大改导航或网格后可能需要更新。
+- **首屏自动补齐**：依赖当前首页的 `.container.is-version8 > .load-more-anchor` 与页面自身的 scroll 懒加载监听。最多尝试 3 次（每次 2 个受限的合成 scroll 事件）；若 B 站改版或接口不响应，会静默停止，不会无限加载。计数只针对已加载的 `.bili-video-card`；无标题的正式卡或混入直播/其他卡型时可能延迟或比目标多加载一批，不会隐藏多加载的正常视频。真实登录态“首屏 6 卡”未在未登录 live 复现，使用真实结构夹具与公开首页机制验证。
 - **浏览器范围**：面向桌面 Chromium 120+，仅实测 Microsoft Edge 159（Chromium）与离线夹具；Firefox、Safari、移动端不在本版支持范围。
 - **站点策略**：不绕过 B 站可能出现的反广告过滤提示、登录限制或地区限制。
 
@@ -116,7 +124,7 @@ BiliClean 宁愿漏掉一条不认识的广告，也不隐藏正常内容。规�
 
 ## 测试与验收
 
-本版由独立 QA 按 [项目简报](PROJECT_BRIEF.md) 编写并执行黑盒验收。**最终全量结果：71 / 71 项通过（0 失败、0 跳过）**，包括 45 项静态/规则/弹窗/布局夹具/交付物检查和 26 项真实浏览器 E2E；完整环境、命令、证据与缺陷复验记录见 [QA 验收报告](docs/QA-REPORT.md)。
+本版由独立 QA 按 [项目简报](PROJECT_BRIEF.md) 编写并执行黑盒验收。**最终全量结果：88 / 88 项通过（0 失败、0 跳过）**，包括 51 项静态/规则/弹窗/布局与自动补齐夹具/交付物检查和 37 项真实浏览器 E2E；完整环境、命令、证据与缺陷复验记录见 [QA 验收报告](docs/QA-REPORT.md)。
 
 测试覆盖：
 
@@ -125,6 +133,7 @@ BiliClean 宁愿漏掉一条不认识的广告，也不隐藏正常内容。规�
 - 延迟插入、Vue 风格重渲染、`pushState` / `popstate` / `replaceState`、重复注入与开关热更新；
 - 用真实 Edge 以 unpacked 方式加载 `extension/`，验证可见性、布局回流、真实 `chrome.action` 弹窗与持久化；
 - 首页网格布局回归：4 列 / 5 列、1140–1600px 多个宽度、混合直接子项、分段 hydration、开关恢复原布局，以及用 v1.0.0 已知缺陷基线证明断言确实能捕获错位；
+- 首页首屏自动补齐：隐藏推广后 6 卡 → 自动加载到 8 卡（5 列 8 → 10）、不改变 scrollY、anchor 样式还原、不无限加载、开关与路由 gating、无 anchor / 加载不响应的冷却、“换一换”后再次补齐，以及 v1.0.1 不补齐的 known-bad 证据；
 - 把交付 zip 解压到临时目录后再用 Edge 加载，确认发布包可直接使用。
 
 运行测试（Node.js 22+，Windows 默认使用本机 Edge；其它路径用 `BILICLEAN_EDGE` 指定）：
@@ -150,7 +159,7 @@ npm run test:e2e         # 仅真实 Edge 浏览器测试
 │  ├─ popup/                  中文弹窗界面
 │  └─ icons/                  16 / 32 / 48 / 128 PNG 图标
 ├─ dist/
-│  └─ BiliClean-v1.0.1.zip    发布包（解压后可“加载已解压的扩展程序”）
+│  └─ BiliClean-v1.0.2.zip    发布包（解压后可“加载已解压的扩展程序”）
 ├─ tests/                     独立 QA 验收套件、夹具、日志与截图
 ├─ docs/
 │  ├─ IMPLEMENTATION.md       规则、消息协议、实现证据与限制
@@ -168,7 +177,7 @@ npm run test:e2e         # 仅真实 Edge 浏览器测试
 1. 在 `chrome://extensions` 点击 BiliClean 卡片上的“重新加载”。
 2. 刷新已经打开的 B 站标签页。
 3. 运行 `cd tests && npm test` 做完整回归；只改规则时也至少运行 `npm run test:unit`。
-4. 发布前重新打包：将 `extension/` 内的内容作为 zip 根目录（确保 `manifest.json` 在根）压缩为 `dist/BiliClean-v1.0.1.zip`；升级版本时同步修改 `manifest.json` 的 `version`、文档与包名。
+4. 发布前重新打包：将 `extension/` 内的内容作为 zip 根目录（确保 `manifest.json` 在根）压缩为 `dist/BiliClean-v1.0.2.zip`；升级版本时同步修改 `manifest.json` 的 `version`、文档与包名。
 
 ## 参考与致谢
 

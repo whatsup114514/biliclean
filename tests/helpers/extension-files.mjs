@@ -11,7 +11,7 @@ export const WORKSPACE = path.resolve(HERE, '..', '..');
 export const EXTENSION_DIR = path.join(WORKSPACE, 'extension');
 export const EXTENSION_ID = 'abcdefghijklmnopabcdefghijklmnop';
 // Current delivery expected by the acceptance tests (updated for bugfix v1.0.1).
-export const EXPECTED_VERSION = '1.0.1';
+export const EXPECTED_VERSION = '1.0.2';
 export const EXPECTED_ZIP_NAME = `BiliClean-v${EXPECTED_VERSION}.zip`;
 
 export const CATEGORIES = ['promoVideos', 'banners', 'pageAds', 'courseCards'];

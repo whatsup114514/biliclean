@@ -1,0 +1,50 @@
+/*
+ * v1.0.2 first-screen auto-fill fixture extras (in addition to layout-bilibili.css).
+ * The 600px "above fold" block places the real grid's load-more anchor just below
+ * an 800px-tall viewport at scrollY=0, so a page scroll listener that requires
+ * both intersection + a scroll event will not fire on its own.
+ */
+.qa-above-fold {
+  height: 600px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 24px;
+  text-align: center;
+  background: linear-gradient(180deg, #f7f9fc 0%, #eef3fb 100%);
+  border-bottom: 1px solid #e3e5e7;
+}
+.qa-above-fold h1 { margin: 0; font-size: 22px; line-height: 1.4; }
+.qa-above-fold p { margin: 0; font-size: 13px; color: #61666d; line-height: 1.7; }
+.qa-above-fold button {
+  margin-top: 4px;
+  padding: 7px 18px;
+  border: 1px solid #c9d3df;
+  border-radius: 999px;
+  background: #fff;
+  color: #18191c;
+  font: inherit;
+  cursor: pointer;
+}
+.bili-video-card__info--ad {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 0 5px;
+  border: 1px solid #f60;
+  border-radius: 3px;
+  color: #f60;
+  font-size: 11px;
+  line-height: 17px;
+}
+.feed-card .bili-video-card,
+.bili-feed-card .bili-video-card {
+  display: flex;
+  flex-direction: column;
+}
+.recommended-container_floor-aside .container > .load-more-anchor {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}

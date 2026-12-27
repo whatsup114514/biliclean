@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BiliClean 首屏自动补齐夹具 · 4 列</title>
+  <link rel="stylesheet" href="/qa-layout.css">
+  <link rel="stylesheet" href="/qa-autofill.css">
+</head>
+<body>
+  <div class="qa-above-fold" id="qa-above-fold">
+    <h1>BiliClean 首屏自动补齐夹具 · 4 列</h1>
+    <p>1280 宽 · 4 列 · 首屏 8 个视频槽含 2 张广告，隐藏后仅 6 张普通视频；向下无滚动时 load-more-anchor 在 800px 视口下方。</p>
+    <button id="qa-refresh-feed" type="button">换一换</button>
+  </div>
+  <div class="recommended-container_floor-aside">
+    <div class="container is-version8" id="layout-grid">
+      <div class="recommended-swipe" id="autofill4-swipe" data-qa-card="swipe">
+        <div class="recommended-swipe-core">
+          <div class="swipe-card">推荐轮播 1（脱敏）</div>
+          <div class="swipe-card">推荐轮播 2（脱敏）</div>
+          <div class="swipe-card">推荐轮播 3（脱敏）</div>
+          <div class="swipe-card">推荐轮播 4（脱敏）</div>
+        </div>
+      </div>
+      <div class="bili-video-card is-rcmd" id="autofill4-normal-01" data-qa-card="normal-01" data-qa-kind="normal">
+        <div class="qa-thumb">normal-01</div>
+        <h3 class="bili-video-card__info--tit">普通推荐 normal-01（脱敏）</h3>
+      </div>
+      <div class="bili-video-card is-rcmd" id="autofill4-normal-02" data-qa-card="normal-02" data-qa-kind="normal">
+        <div class="qa-thumb">normal-02</div>
+        <h3 class="bili-video-card__info--tit">普通推荐 normal-02（脱敏）</h3>
+      </div>
+      <div class="bili-video-card is-rcmd" id="autofill4-ad-01" data-qa-card="ad-01" data-qa-kind="ad">
+        <div class="qa-thumb">ad-01</div>
+        <h3 class="bili-video-card__info--tit">推广卡片 ad-01（脱敏）</h3>
+        <div class="bili-video-card__info--ad">广告</div>
+      </div>
+      <div class="bili-video-card is-rcmd" id="autofill4-normal-03" data-qa-card="normal-03" data-qa-kind="normal">
+        <div class="qa-thumb">normal-03</div>
+        <h3 class="bili-video-card__info--tit">普通推荐 normal-03（脱敏）</h3>
+      </div>
+      <div class="bili-video-card is-rcmd" id="autofill4-normal-04" data-qa-card="normal-04" data-qa-kind="normal">
+        <div class="qa-thumb">normal-04</div>
+        <h3 class="bili-video-card__info--tit">普通推荐 normal-04（脱敏）</h3>
+      </div>
+      <div class="bili-video-card is-rcmd" id="autofill4-ad-02" data-qa-card="ad-02" data-qa-kind="ad">
+        <div class="qa-thumb">ad-02</div>
+        <h3 class="bili-video-card__info--tit">推广卡片 ad-02（脱敏）</h3>
+        <div class="bili-video-card__info--ad">广告</div>
+      </div>
+      <div class="bili-video-card is-rcmd" id="autofill4-normal-05" data-qa-card="normal-05" data-qa-kind="normal">
+        <div class="qa-thumb">normal-05</div>
+        <h3 class="bili-video-card__info--tit">普通推荐 normal-05（脱敏）</h3>
+      </div>
+      <div class="bili-video-card is-rcmd" id="autofill4-normal-06" data-qa-card="normal-06" data-qa-kind="normal">
+        <div class="qa-thumb">normal-06</div>
+        <h3 class="bili-video-card__info--tit">普通推荐 normal-06（脱敏）</h3>
+      </div>
+      <div class="load-more-anchor" id="autofill4-load-more" data-qa-card="load-more-anchor"><span class="qa-card-label">加载中…（load-more-anchor 脱敏）</span></div>
+    </div>
+  </div>
+  <script>
+    window.__QA_AUTOFILL_CONFIG = {
+      batches: [
+        [{ kind: 'normal' }, { kind: 'normal' }, { kind: 'ad' }],
+        [{ kind: 'normal' }, { kind: 'normal' }, { kind: 'normal' }, { kind: 'normal' }],
+        [{ kind: 'normal' }, { kind: 'normal' }, { kind: 'normal' }, { kind: 'normal' }]
+      ]
+    };
+  </script>
+  <script src="/qa-autofill.js"></script>
+</body>
+</html>

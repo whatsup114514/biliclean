@@ -73,6 +73,8 @@ export async function installFixtureRoutes(context) {
   const log = { requests: [], external: [], notFound: [] };
   const css = fs.readFileSync(FIXTURE_CSS, 'utf8');
   const layoutCss = fs.readFileSync(path.join(path.dirname(FIXTURE_CSS), 'layout-bilibili.css'), 'utf8');
+  const autofillCss = fs.readFileSync(path.join(path.dirname(FIXTURE_CSS), 'autofill.css'), 'utf8');
+  const autofillJs = fs.readFileSync(path.join(path.dirname(FIXTURE_CSS), 'autofill.js'), 'utf8');
   const html = {
     home: fixtureHtml('home'),
     search: fixtureHtml('search'),
@@ -83,6 +85,10 @@ export async function installFixtureRoutes(context) {
     layout4: fixtureHtml('layout-4col'),
     layout5: fixtureHtml('layout-5col'),
     layoutHydrate: fixtureHtml('layout-hydrate'),
+    autofill4: fixtureHtml('autofill-4col'),
+    autofill5: fixtureHtml('autofill-5col'),
+    autofill4NoAnchor: fixtureHtml('autofill-4col-noanchor'),
+    autofillShort4: fixtureHtml('autofill-short-4col'),
   };
   const handler = async (route) => {
     const req = route.request();
@@ -114,6 +120,23 @@ export async function installFixtureRoutes(context) {
       body = html.layout5;
     } else if (p === '/qa-layout-hydrate.html' && (host === 'www.bilibili.com' || host === 'example.com')) {
       body = html.layoutHydrate;
+    } else if (p === '/qa-autofill.css') {
+      body = autofillCss;
+      contentType = 'text/css; charset=utf-8';
+    } else if (p === '/qa-autofill.js') {
+      body = autofillJs;
+      contentType = 'application/javascript; charset=utf-8';
+    } else if (host === 'www.bilibili.com' && p === '/' && url.searchParams.has('qa-autofill')) {
+      const variant = url.searchParams.get('qa-autofill');
+      if (variant === '4col') {
+        body = url.searchParams.get('qa-mode') === 'noanchor' ? html.autofill4NoAnchor : html.autofill4;
+      } else if (variant === '5col') {
+        body = html.autofill5;
+      } else if (variant === 'short4col') {
+        body = html.autofillShort4;
+      }
+    } else if (host === 'www.bilibili.com' && p === '/qa-autofill-not-home.html') {
+      body = html.autofill4;
     } else if (p === '/favicon.ico') {
       status = 204;
       body = '';

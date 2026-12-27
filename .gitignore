@@ -13,6 +13,8 @@ tests/artifacts/e2e/*
 !tests/artifacts/e2e/popup-light.png
 !tests/artifacts/e2e/popup-dark.png
 !tests/artifacts/e2e/popup-focus.png
+!tests/artifacts/e2e/autofill-4col-after.png
+!tests/artifacts/e2e/autofill-5col-after.png
 
 # Local unpacked installation / preview extraction; not part of the source tree
 /dist/BiliClean-v1.0.0/
