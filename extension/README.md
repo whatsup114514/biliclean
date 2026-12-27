@@ -1,4 +1,4 @@
-# BiliClean · 哔哩净化 — 扩展实现（v1.0.3）
+# BiliClean · 哔哩净化 — 扩展实现（v1.0.4）
 
 这是可直接“加载已解压的扩展程序”的 Chrome Manifest V3 目录。用户安装、使用与隐私说明见仓库根目录的 `README.md`；接口、规则、验证证据与已知限制见 `../docs/IMPLEMENTATION.md`。
 
@@ -45,6 +45,10 @@
 ## v1.0.3 右侧固定广告图标漏网修复
 
 首页侧边栏 `FixedAdCard`（B 站当前首页 JS bundle `index-48c13370.js`）在关闭/频次受限状态会渲染 `.palette-button-wrap > .fixed-card`，其中是 38×38 的 `.btn-ad > img.ad-img` 以及 `.line`；v1.0.2 只匹配 `.palette-button-adcard`，漏掉了这个纯图标状态。v1.0.3 在 `PAGE_AD_SELECTORS` 增加作用域限定的 `.palette-button-wrap .fixed-card`（整块隐藏仅用于固定广告的 wrapper，连同 btn-ad / line / 空壳，不占位）与 `.palette-button-wrap .btn-ad`（防御性 fallback）。不会匹配孤立的 `.fixed-card` / `.btn-ad`，也不涉及 `watchlater-pip-button`、`flexible-roll-btn`、`feed-roll-btn`、`roll-btn`；`pageAds:false` / 总开关关闭时恢复。依据与验证见 `../docs/IMPLEMENTATION.md` §12。
+
+## v1.0.4 首页信息流混入的直播推荐卡
+
+首页 `.container.is-version8` 主推荐网格中出现的直播推荐卡（直接子项 `.bili-feed-card > .bili-live-card.is-rcmd`，没有 `.bili-video-card`）由 v1.0.4 归入 `promoVideos` 隐藏。规则是明确结构选择器 `.container.is-version8 .bili-feed-card > .bili-live-card.is-rcmd`，隐藏整个 `.bili-feed-card`（或外层 `.feed-card`）网格包装，使网格自然回流；**独立区域的普通 `.bili-live-card` 保持不变**。不按“直播中”文本或 `live.bilibili.com` 链接判定；不新增设置/消息。v1.0.2 首屏自动补齐只统计 `.bili-video-card`，不会把直播卡当作视频卡，隐藏直播 wrapper 后的缺口仍由现有补齐状态机处理。详见 `../docs/IMPLEMENTATION.md` §13。
 
 ## 隐私
 

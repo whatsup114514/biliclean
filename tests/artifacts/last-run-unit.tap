@@ -2,334 +2,352 @@ TAP version 13
 # Subtest: autofill-4col: 8 card slots (6 normal + 2 explicit ad badges) + swipe + anchor; direct card type is .bili-video-card
 ok 1 - autofill-4col: 8 card slots (6 normal + 2 explicit ad badges) + swipe + anchor; direct card type is .bili-video-card
   ---
-  duration_ms: 58.1935
+  duration_ms: 63.9522
   type: 'test'
   ...
 # Subtest: autofill-5col: 10 card slots (8 normal + 2 ads) + swipe + anchor; batch config reaches 10 visible
 ok 2 - autofill-5col: 10 card slots (8 normal + 2 ads) + swipe + anchor; batch config reaches 10 visible
   ---
-  duration_ms: 10.0781
+  duration_ms: 11.9669
   type: 'test'
   ...
 # Subtest: autofill-short-4col: only 6 normal cards and no ads — a real below-target state for master-off gating
 ok 3 - autofill-short-4col: only 6 normal cards and no ads — a real below-target state for master-off gating
   ---
-  duration_ms: 6.8951
+  duration_ms: 7.198
   type: 'test'
   ...
 # Subtest: autofill-4col-noanchor: same 8 slots but no load-more anchor at all
 ok 4 - autofill-4col-noanchor: same 8 slots but no load-more anchor at all
   ---
-  duration_ms: 6.2897
+  duration_ms: 7.6003
   type: 'test'
   ...
 # Subtest: autofill.js: Bilibili-like scroll listener needs anchor in viewport + scroll event; finite batches; stall + reset + no scrolling
 ok 5 - autofill.js: Bilibili-like scroll listener needs anchor in viewport + scroll event; finite batches; stall + reset + no scrolling
   ---
-  duration_ms: 0.392
+  duration_ms: 0.4492
   type: 'test'
   ...
 # Subtest: autofill.css: the above-fold block is 600px so the anchor starts below an 800px viewport at scrollY=0
 ok 6 - autofill.css: the above-fold block is 600px so the anchor starts below an 800px viewport at scrollY=0
   ---
-  duration_ms: 0.1081
+  duration_ms: 0.1216
   type: 'test'
   ...
 # Subtest: home: marks only the 2 ad feed cards, hides the 3 banner placements, keeps nav and live cards
 ok 7 - home: marks only the 2 ad feed cards, hides the 3 banner placements, keeps nav and live cards
   ---
-  duration_ms: 253.3686
+  duration_ms: 963.4113
   type: 'test'
   ...
 # Subtest: search: hides 4 ad and 2 cheese-course grid cells, keeps 6 ordinary cards including keyword titles
 ok 8 - search: hides 4 ad and 2 cheese-course grid cells, keeps 6 ordinary cards including keyword titles
   ---
-  duration_ms: 163.2465
+  duration_ms: 462.9692
   type: 'test'
   ...
 # Subtest: video: hides all 6 page-ad placements including nested markers, keeps player and recommendations
 ok 9 - video: hides all 6 page-ad placements including nested markers, keeps player and recommendations
   ---
-  duration_ms: 92.6701
+  duration_ms: 100.0022
   type: 'test'
   ...
 # Subtest: dynamic: ordinary dynamic items and embedded ordinary video stay visible; marked ad handling is consistent
 ok 10 - dynamic: ordinary dynamic items and embedded ordinary video stay visible; marked ad handling is consistent
   ---
-  duration_ms: 96.4913
+  duration_ms: 107.5353
   type: 'test'
   ...
 # 动态内嵌带广告徽标卡：已隐藏（counts promoVideos=1）
 # Subtest: unknown Bilibili layout: fail-open, nothing hidden, zero counts, no console noise
 ok 11 - unknown Bilibili layout: fail-open, nothing hidden, zero counts, no console noise
   ---
-  duration_ms: 203.3706
+  duration_ms: 205.2748
   type: 'test'
   ...
 # Subtest: non-Bilibili page: content scripts are not injected, mirrored ad markup stays visible
 ok 12 - non-Bilibili page: content scripts are not injected, mirrored ad markup stays visible
   ---
-  duration_ms: 131.9608
+  duration_ms: 137.117
   type: 'test'
   ...
 # Subtest: README covers installation, usage, scope/limitations, privacy and test instructions
 ok 13 - README covers installation, usage, scope/limitations, privacy and test instructions
   ---
-  duration_ms: 1.4921
+  duration_ms: 1.8433
   type: 'test'
   ...
 # Subtest: QA report and implementation notes exist with the required sections
 ok 14 - QA report and implementation notes exist with the required sections
   ---
-  duration_ms: 0.7273
+  duration_ms: 1.1391
   type: 'test'
   ...
 # Subtest: delivery zip exists and contains a complete MV3 extension
 ok 15 - delivery zip exists and contains a complete MV3 extension
   ---
-  duration_ms: 4.124
+  duration_ms: 3.8261
   type: 'test'
   ...
 # Subtest: extracted zip is directly loadable in Edge and filters the home fixture
 ok 16 - extracted zip is directly loadable in Edge and filters the home fixture
   ---
-  duration_ms: 1756.3333
+  duration_ms: 931.1496
   type: 'test'
   ...
 # Subtest: fixed-ad fixture: real palette-button chain and closed FixedAdCard state (.fixed-card.is-bottom > .btn-ad 38x38 + .line)
 ok 17 - fixed-ad fixture: real palette-button chain and closed FixedAdCard state (.fixed-card.is-bottom > .btn-ad 38x38 + .line)
   ---
-  duration_ms: 5.2118
+  duration_ms: 6.3199
   type: 'test'
   ...
 # Subtest: fixed-ad fixture: old adcard portal + initial pop-ad + normal palette buttons + non-palette controls coexist
 ok 18 - fixed-ad fixture: old adcard portal + initial pop-ad + normal palette buttons + non-palette controls coexist
   ---
-  duration_ms: 2.7578
+  duration_ms: 3.4898
   type: 'test'
   ...
 # Subtest: fixed-ad fixture CSS/JS: 38px btn-ad, 360x180 old adcards, transparent non-intercepting adcard portal, no external loads, recorded window.open clicks
 ok 19 - fixed-ad fixture CSS/JS: 38px btn-ad, 360x180 old adcards, transparent non-intercepting adcard portal, no external loads, recorded window.open clicks
   ---
-  duration_ms: 0.2061
+  duration_ms: 0.3484
   type: 'test'
   ...
 # Subtest: home fixture: 2 marked feed ads, 8 ordinary cards, 3 banner placements, live cards kept
 ok 20 - home fixture: 2 marked feed ads, 8 ordinary cards, 3 banner placements, live cards kept
   ---
-  duration_ms: 106.9074
+  duration_ms: 104.7519
   type: 'test'
   ...
 # Subtest: search fixture: 5-column grid with 4 ad cells, 2 cheese course cells, 6 ordinary cells
 ok 21 - search fixture: 5-column grid with 4 ad cells, 2 cheese course cells, 6 ordinary cells
   ---
-  duration_ms: 23.3128
+  duration_ms: 25.3897
   type: 'test'
   ...
 # Subtest: video fixture: 6 distinct page-ad placements incl. nested ad markers, 4 ordinary recommendations
 ok 22 - video fixture: 6 distinct page-ad placements incl. nested ad markers, 4 ordinary recommendations
   ---
-  duration_ms: 22.4592
+  duration_ms: 20.627
   type: 'test'
   ...
 # Subtest: dynamic fixture: ordinary dynamic items + one explicitly ad-marked embedded card
 ok 23 - dynamic fixture: ordinary dynamic items + one explicitly ad-marked embedded card
   ---
-  duration_ms: 8.8244
+  duration_ms: 8.9211
   type: 'test'
   ...
 # Subtest: safe / unknown fixtures: off-site page mirrors ad classes; unknown Bilibili layout has no known ad hook
 ok 24 - safe / unknown fixtures: off-site page mirrors ad classes; unknown Bilibili layout has no known ad hook
   ---
-  duration_ms: 13.1238
+  duration_ms: 14.8288
   type: 'test'
   ...
 # Subtest: all fixtures have unique element ids and reference the local fixture stylesheet
 ok 25 - all fixtures have unique element ids and reference the local fixture stylesheet
   ---
-  duration_ms: 72.3792
+  duration_ms: 70.1652
+  type: 'test'
+  ...
+# Subtest: inline-live fixture: two real-shaped .container.is-version8 > .bili-feed-card > .bili-live-card.is-rcmd wrappers (no .bili-video-card) with live link/living text/player
+ok 26 - inline-live fixture: two real-shaped .container.is-version8 > .bili-feed-card > .bili-live-card.is-rcmd wrappers (no .bili-video-card) with live link/living text/player
+  ---
+  duration_ms: 7.7623
+  type: 'test'
+  ...
+# Subtest: inline-live guards: ordinary videos, wrapped ordinary video, 直播中 text + live link card, non-rcmd live in grid and standalone 正在直播 card all exist
+ok 27 - inline-live guards: ordinary videos, wrapped ordinary video, 直播中 text + live link card, non-rcmd live in grid and standalone 正在直播 card all exist
+  ---
+  duration_ms: 2.3108
+  type: 'test'
+  ...
+# Subtest: autofill-inline-live fixture: 4-col 8 slots = 6 normal + 1 ad + 1 live wrapper; anchor/loader config; autofill counter only counts loaded visible .bili-video-card
+ok 28 - autofill-inline-live fixture: 4-col 8 slots = 6 normal + 1 ad + 1 live wrapper; anchor/loader config; autofill counter only counts loaded visible .bili-video-card
+  ---
+  duration_ms: 1.773
   type: 'test'
   ...
 # Subtest: layout-4col fixture: live-like mixed direct children (swipe, 10 feed-card, floor, bili-video-card, load-more-anchor)
-ok 26 - layout-4col fixture: live-like mixed direct children (swipe, 10 feed-card, floor, bili-video-card, load-more-anchor)
+ok 29 - layout-4col fixture: live-like mixed direct children (swipe, 10 feed-card, floor, bili-video-card, load-more-anchor)
   ---
-  duration_ms: 64.5484
+  duration_ms: 63.5236
   type: 'test'
   ...
 # Subtest: layout-5col fixture: 5-column shape with 9 feed-cards then bili-feed-card/bili-video-card/load-more-anchor
-ok 27 - layout-5col fixture: 5-column shape with 9 feed-cards then bili-feed-card/bili-video-card/load-more-anchor
+ok 30 - layout-5col fixture: 5-column shape with 9 feed-cards then bili-feed-card/bili-video-card/load-more-anchor
   ---
-  duration_ms: 16.2076
+  duration_ms: 16.0967
   type: 'test'
   ...
 # Subtest: layout-hydrate fixture: SSR = swipe + 10 feed-card; script exposes 3 delayed mixed stages
-ok 28 - layout-hydrate fixture: SSR = swipe + 10 feed-card; script exposes 3 delayed mixed stages
+ok 31 - layout-hydrate fixture: SSR = swipe + 10 feed-card; script exposes 3 delayed mixed stages
   ---
-  duration_ms: 10.099
+  duration_ms: 10.8656
   type: 'test'
   ...
 # Subtest: layout CSS faithfully includes the real Bilibili breakpoint/nth-of-type rules for both 4 and 5 columns
-ok 29 - layout CSS faithfully includes the real Bilibili breakpoint/nth-of-type rules for both 4 and 5 columns
+ok 32 - layout CSS faithfully includes the real Bilibili breakpoint/nth-of-type rules for both 4 and 5 columns
   ---
-  duration_ms: 0.403
+  duration_ms: 0.4294
   type: 'test'
   ...
 # Subtest: popup: brand, five labelled switches, exact status and per-category counts
-ok 30 - popup: brand, five labelled switches, exact status and per-category counts
+ok 33 - popup: brand, five labelled switches, exact status and per-category counts
   ---
-  duration_ms: 295.4725
+  duration_ms: 314.149
   type: 'test'
   ...
 # Subtest: popup: toggling banners updates storage, content and popup counts; state persists into a new popup
-ok 31 - popup: toggling banners updates storage, content and popup counts; state persists into a new popup
+ok 34 - popup: toggling banners updates storage, content and popup counts; state persists into a new popup
   ---
-  duration_ms: 404.856
+  duration_ms: 390.1992
   type: 'test'
   ...
 # Subtest: popup: promoVideos + courseCards toggles on search, and pageAds toggle on video
-ok 32 - popup: promoVideos + courseCards toggles on search, and pageAds toggle on video
+ok 35 - popup: promoVideos + courseCards toggles on search, and pageAds toggle on video
   ---
-  duration_ms: 496.0481
+  duration_ms: 536.9592
   type: 'test'
   ...
 # Subtest: popup: BILICLEAN_COUNT from the page refreshes an open popup without reopening it
-ok 33 - popup: BILICLEAN_COUNT from the page refreshes an open popup without reopening it
+ok 36 - popup: BILICLEAN_COUNT from the page refreshes an open popup without reopening it
   ---
-  duration_ms: 445.029
+  duration_ms: 451.3419
   type: 'test'
   ...
 # Subtest: popup on non-Bilibili page: shows the required hint, settings stay adjustable and persist
-ok 34 - popup on non-Bilibili page: shows the required hint, settings stay adjustable and persist
+ok 37 - popup on non-Bilibili page: shows the required hint, settings stay adjustable and persist
   ---
-  duration_ms: 143.0602
+  duration_ms: 137.2571
   type: 'test'
   ...
 # Subtest: popup when content script is unreachable: reasonable refresh hint, not a crash, settings usable
-ok 35 - popup when content script is unreachable: reasonable refresh hint, not a crash, settings usable
+ok 38 - popup when content script is unreachable: reasonable refresh hint, not a crash, settings usable
   ---
-  duration_ms: 87.5876
+  duration_ms: 108.4773
   type: 'test'
   ...
 # Subtest: delayed insertion + removal + toggling while nodes change (search grid)
-ok 36 - delayed insertion + removal + toggling while nodes change (search grid)
+ok 39 - delayed insertion + removal + toggling while nodes change (search grid)
   ---
-  duration_ms: 672.6459
+  duration_ms: 706.3441
   type: 'test'
   ...
 # Subtest: Vue-style rerender: replacing the whole feed or one card re-hides new ad nodes, counts stay exact
-ok 37 - Vue-style rerender: replacing the whole feed or one card re-hides new ad nodes, counts stay exact
+ok 40 - Vue-style rerender: replacing the whole feed or one card re-hides new ad nodes, counts stay exact
   ---
-  duration_ms: 196.1197
+  duration_ms: 200.7007
   type: 'test'
   ...
 # Subtest: SPA pushState home -> video, then popstate back -> home; counts & visibility follow the route
-ok 38 - SPA pushState home -> video, then popstate back -> home; counts & visibility follow the route
+ok 41 - SPA pushState home -> video, then popstate back -> home; counts & visibility follow the route
   ---
-  duration_ms: 162.658
+  duration_ms: 160.139
   type: 'test'
   ...
 # Subtest: duplicate content-script injection does not double observers or double counts
-ok 39 - duplicate content-script injection does not double observers or double counts
+ok 42 - duplicate content-script injection does not double observers or double counts
   ---
-  duration_ms: 571.7449
+  duration_ms: 556.0176
   type: 'test'
   ...
 # Subtest: manifest: MV3, brand/version, popup, service worker present
-ok 40 - manifest: MV3, brand/version, popup, service worker present
+ok 43 - manifest: MV3, brand/version, popup, service worker present
   ---
-  duration_ms: 1.2657
+  duration_ms: 1.1892
   type: 'test'
   ...
 # Subtest: manifest: permissions are only storage; no tabs/webRequest/cookies/<all_urls>
-ok 41 - manifest: permissions are only storage; no tabs/webRequest/cookies/<all_urls>
+ok 44 - manifest: permissions are only storage; no tabs/webRequest/cookies/<all_urls>
   ---
-  duration_ms: 1.0839
+  duration_ms: 1.043
   type: 'test'
   ...
 # Subtest: content_scripts: bilibili-only matches, document_start, all files exist, no DOM-removal-free violation statically
-ok 42 - content_scripts: bilibili-only matches, document_start, all files exist, no DOM-removal-free violation statically
+ok 45 - content_scripts: bilibili-only matches, document_start, all files exist, no DOM-removal-free violation statically
   ---
-  duration_ms: 0.8744
+  duration_ms: 1.0128
   type: 'test'
   ...
 # Subtest: all manifest-referenced files exist: action, icons, background, web_accessible_resources
-ok 43 - all manifest-referenced files exist: action, icons, background, web_accessible_resources
+ok 46 - all manifest-referenced files exist: action, icons, background, web_accessible_resources
   ---
-  duration_ms: 64.1062
+  duration_ms: 62.6063
   type: 'test'
   ...
 # Subtest: popup HTML: Chinese lang, brand, no inline script, local-only subresources
-ok 44 - popup HTML: Chinese lang, brand, no inline script, local-only subresources
+ok 47 - popup HTML: Chinese lang, brand, no inline script, local-only subresources
   ---
-  duration_ms: 15.1964
+  duration_ms: 15.9691
   type: 'test'
   ...
 # Subtest: CSS: local only, no remote @import/url(), dark mode + visible focus rules exist for popup
-ok 45 - CSS: local only, no remote @import/url(), dark mode + visible focus rules exist for popup
+ok 48 - CSS: local only, no remote @import/url(), dark mode + visible focus rules exist for popup
   ---
-  duration_ms: 1.2525
+  duration_ms: 1.1159
   type: 'test'
   ...
 # Subtest: JavaScript: every file parses; no eval / new Function / network APIs / remote dynamic code
-ok 46 - JavaScript: every file parses; no eval / new Function / network APIs / remote dynamic code
+ok 49 - JavaScript: every file parses; no eval / new Function / network APIs / remote dynamic code
   ---
-  duration_ms: 33.4488
+  duration_ms: 37.0593
   type: 'test'
   ...
 # Subtest: service worker file is a local classic/module script; background handlers use sender.tab.id (no tabs permission reliance)
-ok 47 - service worker file is a local classic/module script; background handlers use sender.tab.id (no tabs permission reliance)
+ok 50 - service worker file is a local classic/module script; background handlers use sender.tab.id (no tabs permission reliance)
   ---
-  duration_ms: 0.3806
+  duration_ms: 0.6707
   type: 'test'
   ...
 # Subtest: extension folder is self-contained: no node_modules/test files, no large binary blobs, no external links as code
-ok 48 - extension folder is self-contained: no node_modules/test files, no large binary blobs, no external links as code
+ok 51 - extension folder is self-contained: no node_modules/test files, no large binary blobs, no external links as code
   ---
-  duration_ms: 2.0842
+  duration_ms: 2.8793
   type: 'test'
   ...
 # Subtest: default values come from the brief and fresh storage behaves as all-on
-ok 49 - default values come from the brief and fresh storage behaves as all-on
+ok 52 - default values come from the brief and fresh storage behaves as all-on
   ---
-  duration_ms: 190.7017
+  duration_ms: 189.8201
   type: 'test'
   ...
 # Subtest: search: promoVideos and courseCards toggle independently and immediately
-ok 50 - search: promoVideos and courseCards toggle independently and immediately
+ok 53 - search: promoVideos and courseCards toggle independently and immediately
   ---
-  duration_ms: 495.6542
+  duration_ms: 511.8741
   type: 'test'
   ...
 # Subtest: home: banners and promoVideos toggle independently; navigation and live cards stay
-ok 51 - home: banners and promoVideos toggle independently; navigation and live cards stay
+ok 54 - home: banners and promoVideos toggle independently; navigation and live cards stay
   ---
-  duration_ms: 244.0233
+  duration_ms: 246.6506
   type: 'test'
   ...
 # Subtest: video: pageAds off restores every slot including nested ones; player stays untouched
-ok 52 - video: pageAds off restores every slot including nested ones; player stays untouched
+ok 55 - video: pageAds off restores every slot including nested ones; player stays untouched
   ---
-  duration_ms: 161.177
+  duration_ms: 149.9004
   type: 'test'
   ...
 # Subtest: master off restores every hidden element and zeroes all counts; master on rescans and preserves category settings
-ok 53 - master off restores every hidden element and zeroes all counts; master on rescans and preserves category settings
+ok 56 - master off restores every hidden element and zeroes all counts; master on rescans and preserves category settings
   ---
-  duration_ms: 419.8441
+  duration_ms: 433.203
   type: 'test'
   ...
 # Subtest: all-off settings object keeps the page in its unfiltered state
-ok 54 - all-off settings object keeps the page in its unfiltered state
+ok 57 - all-off settings object keeps the page in its unfiltered state
   ---
-  duration_ms: 105.0795
+  duration_ms: 118.4817
   type: 'test'
   ...
-1..54
-# tests 54
+1..57
+# tests 57
 # suites 0
-# pass 54
+# pass 57
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 28589.2935
+# duration_ms 29955.4618

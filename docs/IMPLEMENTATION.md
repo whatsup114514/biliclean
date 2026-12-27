@@ -1,6 +1,6 @@
-# BiliClean · 哔哩净化 — 实现笔记（v1.0.3）
+# BiliClean · 哔哩净化 — 实现笔记（v1.0.4）
 
-日期：2026-12-27（v1.0.3 固定广告图标修复；v1.0.2 首屏自动补齐同日；v1.0.1 布局修复于 2026-12-26）  
+日期：2026-12-27（v1.0.4 信息流直播推荐卡修复；v1.0.3 固定广告图标修复；v1.0.2 首屏自动补齐；v1.0.1 布局修复于 2026-12-26）  
 实现目录：`extension/`（唯一可加载目录）  
 本文件由 builder 维护，记录实现接口、判定规则、验证证据与已知限制。面向用户的安装/使用说明见根目录 `README.md`（由 lead 整合）。
 
@@ -10,11 +10,13 @@
 
 > **v1.0.3 变更摘要**：修复首页右侧悬浮“换一换”下方的 38×38 游戏广告图标漏网。`PAGE_AD_SELECTORS` 新增作用域限定的 `.palette-button-wrap .fixed-card`（整块隐藏 B 站 `FixedAdCard` 组件在关闭/频次受限状态下的仅广告 wrapper，连同 `.btn-ad` / `.line` / 空壳）与 `.palette-button-wrap .btn-ad`（防御 fallback）。不改动 `.watchlater-pip-button` / `.flexible-roll-btn` / `.feed-roll-btn` / `.roll-btn`，也不匹配 palette 之外的独立 `.fixed-card` / `.btn-ad`。其余规则、接口、默认设置、权限不变；版本号同步为 1.0.3。
 
+> **v1.0.4 变更摘要**：首页主推荐网格 `.container.is-version8` 中会混入 `.bili-feed-card > .bili-live-card.is-rcmd`（没有 `.bili-video-card`）；v1.0.3 的 `promoVideos` 只覆盖视频卡/广告标记，漏掉了它。v1.0.4 在 `promoVideos` 下新增明确结构规则 `FEED_LIVE_SELECTOR = '.container.is-version8 .bili-feed-card > .bili-live-card.is-rcmd'`，用 `findHideTarget(liveCard)` 隐藏整个 `.bili-feed-card`（或 `.feed-card`）外层；独立区域的普通 `.bili-live-card` 保持不变。不按“直播中”文字或 live.bilibili.com 链接判定；不新增设置键/消息；v1.0.2 首屏自动补齐只统计 `.bili-video-card`，不受影响。popup 仅将 `promoVideos` 描述更新为“带广告标记的视频、推荐卡片与混入信息流的直播”。版本号同步为 1.0.4。
+
 ## 1. 交付文件
 
 | 文件 | 作用 |
 | --- | --- |
-| `extension/manifest.json` | MV3 清单；`version: 1.0.3`；`permissions: ["storage"]`；无 `host_permissions` / `tabs` / `webRequest` / cookies |
+| `extension/manifest.json` | MV3 清单；`version: 1.0.4`；`permissions: ["storage"]`；无 `host_permissions` / `tabs` / `webRequest` / cookies |
 | `extension/content/rules.js` | 纯规则层：设置归一化、候选收集、嵌套消解、计数（无副作用，暴露 `globalThis.BiliCleanRules`） |
 | `extension/content/content.js` | 内容脚本运行时：读取设置、写隐藏属性、观察 DOM/SPA、计数与消息、v1.0.2 首屏自动补齐状态机 |
 | `extension/content/content.css` | 隐藏规则与首页布局补偿（只由数据属性驱动） |
@@ -97,11 +99,13 @@
    - `.bili-video-card__info--creative-ad` / `svg.bili-video-card__info--creative-ad`
    - `.bili-video-card__stats--text` 的完整去空白文本**恰好等于** `广告` / `赞助` / `推广`（当前首页普通卡的 stats--text 是播放量/点赞数字，不会命中）
 2. 卡片自身范围内的 `<a href>` 指向 `cm.bilibili.com`，或 URL 查询参数含 `creative_id`。仅对卡片形态容器（`.bili-video-card`、`.video-page-card-small`、`.bili-dyn-card-video`、`.bili-dyn-card-ogv`、`.video-card` 等）做这类链接扫描；卡片外的普通链接不处理。
-3. 不使用：`bili-video-card__info--rcmd-label`（当前实测是“3千点赞”高亮，不是广告）、标题/UP 主/正文关键词、无 BV 号、`trackid`、`spmid`、`data-loc-id`、单独 `caid`。
+3. **v1.0.4** 首页主推荐网格中混入的直播推荐卡：精确结构选择器 `.container.is-version8 .bili-feed-card > .bili-live-card.is-rcmd`（`.bili-live-card` 必须是 `.bili-feed-card` 的**直接子项**，`.bili-feed-card` 位于主网格 `.container.is-version8` 内）。命中后用 `findHideTarget(liveCard, context)` 隐藏整个 `.bili-feed-card` 网格包装（若存在外层 `.feed-card` 则其为 `.feed-card`），计 `promoVideos` 1。仅此结构；不按通用 `.bili-live-card`、`直播中` 文本或 `live.bilibili.com` 链接判定；独立“正在直播”区域的普通 `.bili-live-card` 不匹配，保持显示。
+4. 不使用：`bili-video-card__info--rcmd-label`（当前实测是“3千点赞”高亮，不是广告）、标题/UP 主/正文关键词、无 BV 号、`trackid`、`spmid`、`data-loc-id`、单独 `caid`。
 
 **隐藏目标（卡片 → 根元素）**：
 - 搜索网格：`.video-list.row > *`（当前为 `div.col_3.col_xs_1_5.col_md_2.col_xl_1_7.mb_x40`）；在搜索上下文中找不到该 grid 时，向上最多 5 层找 `col_*` 且只含 1 个 `.bili-video-card` 的 grid 单元。
 - 首页信息流：`.feed-card`（包含 `.bili-feed-card > .bili-video-card`）；懒加载时若无 `.feed-card` 则 `.bili-feed-card`。
+- 首页信息流直播推荐（v1.0.4）：同上，由 `findHideTarget(liveCard)` 返回完整 `.bili-feed-card`（若其包在 `.feed-card` 中则 `.feed-card`）外层，整个网格单元消失、自然回流；不会只隐藏内层 `.bili-live-card`。
 - 动态列表：`.bili-dyn-list__item`（若存在）；否则卡片自身。
 - 其他：卡片自身（如 `.video-page-card-small`、`.video-card` 等）。
 - 实测结果：当前搜索页 3 个广告卡的 `stats--ad` 与真实 BV 链接（带 `creative_id`）都被识别，且隐藏的确实是父级 `col_3...` 而不是整行；首页普通卡的 `stats--text` 数字未被当作广告。
@@ -382,3 +386,51 @@ Lead 提供的当前未登录首页 JS bundle `https://s1.hdslb.com/bfs/static/s
 - `.adcard` 的透明 fixed 全屏 wrapper 本身不隐藏（保留 pointer-events:none 的原行为）；其内唯一可见的 `.palette-button-adcard.is-bottom` 已被隐藏。若 B 站未来把 `.adcard` 的 pointer-events 改回 auto 或加入可见背景，需要再评估是否把 portal 外层加入规则。
 - 不同登录态/实验组可能选择 FixedAdCard 的其他状态；本次未登录 live 没有 `.btn-ad` 节点，用 live 注入状态 + 本地真实结构夹具验证三态；未获得真实“三国志”广告投放时的截图证据。
 - 不按广告文案/游戏名过滤；不处理其它未知类的悬浮图标；不拦截网络请求（图标资源仍可能被下载，只是不显示、不占位、不可点）。
+
+## 13. v1.0.4 — 首页信息流混入的直播推荐卡
+
+### 13.1 问题与证据
+
+- 用户 4 列首页截图：第二排第 4 张不是视频，而是“直播中”直播卡片（直播封面 + 直播中标签），本不该出现在普通推荐视频网格中。
+- Lead 真实公开未登录首页滚动抓取：`scratch/inline-live-found.json`（复跑 `scratch/live-inline-live-probe2.mjs`，2026-12-27）记录了主推荐网格第 16 个子项 `div.bili-feed-card`（约 275×228），其 HTML 为：
+  - `.container.is-version8` 的**直接子项** `div.bili-feed-card`；
+  - 内部直接子项 `div.bili-live-card.is-rcmd.enable-no-interest`（没有 `.bili-video-card`），含 `.bili-live-card__wrap`、`.bili-live-card__image--link[href*="live.bilibili.com"]`、`.bili-live-card__info--living__text` 文本“直播中”、`.bili-live-card__info--tit`、`.v-inline-live-player` 等；
+  - 该 wrapper 文本包含“不感兴趣…直播中…”（此文本不是判定依据）。
+- v1.0.3 `promoVideos` 只覆盖广告徽标/文案与卡片级投放链接，且 `CARD_ROOT_SELECTOR` 是 `.bili-video-card` / 视频页小卡等，没有 `.bili-live-card`；因此该直播推荐卡（其 wrapper 甚至没有 `.bili-video-card`）不被任何现有规则命中，保留在网格中。
+- 产品此前的边界：独立“正在直播”区域的普通 `.bili-live-card` 要保留，直播推荐不属于原 `promoVideos` 范围；v1.0.4 只新增**首页主推荐网格内混入的推荐直播卡**这一明确结构场景。
+
+### 13.2 修复内容（`extension/content/rules.js`）
+
+- 新增并导出 `FEED_LIVE_SELECTOR = '.container.is-version8 .bili-feed-card > .bili-live-card.is-rcmd'`。
+  - `.bili-feed-card` 必须是主推荐网格 `.container.is-version8` 的后代（当前 live 是直接子项；选择器不强制直接，以容忍 `.feed-card > .bili-feed-card` 之类的已有 feed 包法——此时 `findHideTarget` 会隐藏更外层 `.feed-card`）。
+  - `.bili-live-card` 必须同时有 `.is-rcmd`，且是 `.bili-feed-card` 的**直接子项**（`>`）。
+  - 不读取/匹配文本“直播中”、`href` 是否含 `live.bilibili.com`、标题、UP 主或播放器节点；不按通用 `.bili-live-card` 匹配。
+- 在 `collectCandidates` 的 `if (settings.promoVideos)` 内、现有“广告徽标”与“卡片级投放链接”两条规则之后新增第 3 条：对 `safeQueryAll(doc, FEED_LIVE_SELECTOR)` 的每张直播卡调用 `findHideTarget(liveCard, context)` 并 `addCandidate(map, target, 'promoVideos', 'feed-live-card')`。
+- **隐藏目标**：共享 `findHideTarget` 对首页 feed 先返回最近 `.feed-card`，否则 `.bili-feed-card`。对 lead 的真实 DOM（`.container.is-version8 > .bili-feed-card > .bili-live-card.is-rcmd`）返回并隐藏整个 `.bili-feed-card` 网格单元，不是只隐藏内层 live 卡；网格自然回流，wrapper 内 live 卡/封面/“直播中”标签/内联播放器/空壳全部消失且不占位。若 live 卡被包在 `.feed-card` 中则隐藏外层 `.feed-card`（同样整体网格单元）。
+- **不匹配（保留）**：
+  - 独立“正在直播”区域的 `.bili-live-card`（无论是否带 `is-rcmd`，不在 `.container.is-version8 .bili-feed-card` 内）；
+  - `.bili-live-card.is-rcmd` 直接位于 `.container.is-version8` 下但没有 `.bili-feed-card` 外层；或 `.bili-feed-card` 不在 `.container.is-version8` 内；
+  - `.bili-feed-card > .bili-live-card` 不带 `.is-rcmd`；
+  - `.bili-feed-card` 中装的是普通 `.bili-video-card`（即使标题含“直播中”且链接到 `live.bilibili.com`，只要没有既有广告徽标/投放链接信号）；
+  - 任意区域普通 `.bili-video-card`。
+- **分类与计数**：归 `promoVideos`（不新增设置键、不改默认设置；popup 文案 label 仍为“推广视频”，description 改为“带广告标记的视频、推荐卡片与混入信息流的直播”）。每个 live wrapper 由 `addCandidate` 记一次；同一 `.bili-feed-card` 内若出现多张 `.bili-live-card.is-rcmd`，map 以同一 wrapper 为键只保留一个候选；内部 live 卡没有独立候选（也不在 `CARD_ROOT_SELECTOR` 中），因此 `promoVideos` 只 +1。既有广告视频卡仍按原规则贡献 count。`pageAds`/banners 规则未动。
+- **与 v1.0.2 自动补齐协同**：`measureAutofill` 只统计可见已加载 `.bili-video-card`（有非空标题），从不统计 `.bili-live-card`；v1.0.4 没有改它的目标/重试/清理逻辑。直播 wrapper 被隐藏后，若同屏 `visibleLoaded(.bili-video-card) < 列数×2`，下一次 `evaluateAutofill`（scan 后）会看到同一计数不足状态并照常走 settle 700ms / 尝试 1–3 次 / 达标停止；`.bili-live-card` 及其 wrapper 不出现在 `stateKey` 的卡片签名/pending 中，所以隐藏 live 不会引起 key 反复变化或死循环。若 visible 视频卡已 ≥ target，则不补（正确）。`promoVideos:false` 时该规则不收集，live 卡与原有广告一起恢复；`banners:false` 只影响轮播，不影响 promoVideos 的直播结构规则；master off 全部恢复。未改任何 JavaScript 运行时逻辑（仅 rules 收集器加一段规则 + popup 描述 + 版本）。
+
+### 13.3 验证证据（builder，2026-12-27，未改 tests/）
+
+1. **jsdom 新测试** `selftest-v104-feed-live.cjs`：**31 条断言全过**。真实结构精简夹具（`container.is-version8` → `bili-feed-card > bili-live-card.is-rcmd.enable-no-interest`，含 `live.bilibili.com` 链接、“直播中”文本、in-line live player 等）验证：
+   - 初始 hidden 根仅 3 个：`#feed-live`（`.bili-feed-card` → promoVideos）、`#feed-live-wrapped`（`.feed-card > .bili-feed-card > .bili-live-card.is-rcmd` → 外层 `.feed-card` promoVideos）、`#feed-ad`（既有广告视频）；内部 `#liveCard` 与外层内 `.bili-feed-card` 没有单独 attr；总 `/` 计数 total 3、byCategory promoVideos 3、banners/pageAds/courseCards 0。
+   - 以下全部无 hidden attr 且保留：`#feed-normal-video`（普通视频）、`#feed-normal-live-title`（标题含“直播中”且链接 `live.bilibili.com` 的普通 `.bili-video-card`）、`#feed-nonrcmd-live`（无 is-rcmd）、`#feed-ad2`（标题含广告/推广但无信号）、`#loose-live-in-grid`（网格内无 bili-feed-card 的 live-rcmd）、`#outside-grid`/`#outside-live`（网格外 bili-feed-card live）、`#ind-live` 与 `#ind-rcmd-live`（独立正在直播区，含/不含 is-rcmd 均保留）。
+   - 分类隔离：`banners:false` 不影响 promoVideos 仍 3；`promoVideos:false` → total 0、hidden attr 0、`#feed-live` computed display 恢复可见；`promoVideos:true` → 重新 hidden 3；`enabled:false` → 全恢复；`enabled:true` → 3 个重新 hidden。
+2. **Edge 真实渲染 + v1.0.2 自动补齐协同夹具** (`verify-v104-autofill-live.cjs`, **全部 PASS**)：1280×800，4 列主 grid（真实 CSS `display:grid; grid-template-columns:repeat(4,1fr); gap:20px`）+ `.recommended-swipe` + 6 正常 `.bili-video-card` + 1 广告 `.bili-video-card`（`info--ad`）+ 1 `.bili-feed-card > .bili-live-card.is-rcmd` + 下方 `.load-more-anchor`（视口外）；window scroll listener 只有当 anchor 进视口且收到 scroll 才 30ms 后 append 一批（2 正常视频 + 1 广告视频）。
+   - 初始（250ms）：hidden = `[swipe, ad01, feed-live]`，`feed-live` attr=`promoVideos`、display none、内部 live 无单独 attr；可见已加载 `.bili-video-card` = **6**；feed-fixed=true；grid columns 4。
+   - 自动补齐在约 **0.64s** 后完成：hidden 变 `[swipe, ad01, feed-live, qa-b1ad]`，可见已加载视频卡 = **8**，`scrollEvents=1, batches=['b1'], loadRequests=1, scrollY=0`，anchor 恢复 style=null/static/none、回折下；GET_STATUS **total 4 = banners 1（swipe）+ promoVideos 3（旧广告 1 + 直播 wrapper 1 + 新广告 1）**；继续等 2s 无更多 batch/scroll。
+   - `promoVideos:false`：hidden 只剩 `[swipe]`，`feed-live` attr=null、display block（恢复），旧/新广告可见；可见已加载 `.bili-video-card`=10（≥8）所以没有新增 autofill（batches 仍 1、scroll 仍 1）；GET_STATUS total1 = banners1。`promoVideos:true`：重新 hidden live+2 广告，visibleLoaded=8，batches 仍 1，GET_STATUS total4 / promoVideos3。pageerror 0。
+3. 回归：`node --check` 5 个 JS 全过；旧 jsdom 内容脚本 66 断言、popup 65 断言、banner 范围用例、v1.0.3 固定广告 33 断言全过；manifest JSON、14 个引用、permissions `["storage"]`、无 host_permissions；版本 manifest/rules VERSION/popup HTML 与 JS fallback/CSS 注释/README/本文件 = 1.0.4；popup promoVideos-desc 文本已更新。`rules.js` 导出 `FEED_LIVE_SELECTOR`。
+
+### 13.4 v1.0.4 新增限制 / 注意
+
+- 仅精确结构 `.container.is-version8 .bili-feed-card > .bili-live-card.is-rcmd` 命中；若 B 站改版（主网格容器 class、外层 `.bili-feed-card`、或移除 `is-rcmd` 类）该直播卡会再次漏网，按 fail-open 不会错误隐藏其他内容。若主网格内直播卡改成其他包装/无 `.bili-feed-card`，本版保守保留，需要新结构证据再扩规则。
+- 不按“直播中”文字或 `live.bilibili.com` 链接判定，所以普通 `.bili-video-card` 标题/链接含这些内容不会误伤；反过来带有直播语义但没有上述类的卡片也不会被隐藏。
+- `promoVideos` 关闭时直播推荐卡与所有广告一起恢复；`banners` 开关不会单独控制该规则（归 promoVideos 的语义）。独立正在直播区/非推荐直播/网格外 live 卡保留（按需求）。
+- 与 v1.0.2 补齐的协同依赖“只数 `.bili-video-card`”的既有口径：v1.0.4 只是让直播 wrapper 从可见网格里消失，`visibleLoaded` 原本就不把直播卡算入，因此不会额外触发/阻止补齐；若首屏视频卡原本已 ≥ target，隐藏直播不会强制额外加载。真实登录态带该直播卡的首页 live 复现由 lead 截图/抓取佐证；未登录 live 本次未再复抓（fixture 用 lead 抓取的精简真实结构 + 注入验证）。

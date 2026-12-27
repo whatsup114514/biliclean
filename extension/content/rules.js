@@ -15,7 +15,7 @@
 (function initBiliCleanRules(global) {
   'use strict';
 
-  const VERSION = '1.0.3';
+  const VERSION = '1.0.4';
   const STORAGE_KEY = 'settings';
   const CATEGORIES = Object.freeze(['promoVideos', 'banners', 'pageAds', 'courseCards']);
   // Lower number wins when two enabled categories point at the exact same target.
@@ -123,6 +123,14 @@
     '.bili-dyn-card-ogv',
     '.video-card'
   ].join(', ');
+
+  // v1.0.4: a live recommendation mixed into the homepage recommendation
+  // grid. Bilibili renders it as a direct child `.bili-live-card.is-rcmd` of a
+  // `.bili-feed-card` grid item inside `.container.is-version8` (no
+  // `.bili-video-card` wrapper at all). Only this exact scoped structure is
+  // treated as a promotional card -- never a generic `.bili-live-card`, the
+  // "直播中" text, or a live.bilibili.com link alone.
+  const FEED_LIVE_SELECTOR = '.container.is-version8 .bili-feed-card > .bili-live-card.is-rcmd';
 
   // Homepage-only context for the banner rules. `.vui_carousel` and friends
   // are generic VUI components used across Bilibili, so they must only count
@@ -388,6 +396,17 @@
         const target = findHideTarget(card, context);
         if (target) addCandidate(map, target, 'promoVideos', 'ad-link');
       }
+
+      // 3) Recommendation live card mixed into the main homepage grid.
+      // Hide the whole .bili-feed-card / .feed-card grid wrapper (via the
+      // shared findHideTarget), not just the inner live card, so the grid
+      // reflows and the v1.0.2 first-screen auto-fill stays in sync. This
+      // rule is structural only (class + ancestry + is-rcmd); ordinary live
+      // cards in independent sections are not matched by the scoped selector.
+      for (const liveCard of safeQueryAll(doc, FEED_LIVE_SELECTOR)) {
+        const target = findHideTarget(liveCard, context);
+        if (target) addCandidate(map, target, 'promoVideos', 'feed-live-card');
+      }
     }
 
     /* ---- paid course product cards on search pages ---- */
@@ -477,6 +496,7 @@
     PAGE_AD_SELECTORS,
     BANNER_SELECTORS,
     CARD_ROOT_SELECTOR,
+    FEED_LIVE_SELECTOR,
     normalizeSettings,
     createCounts,
     countSelection,

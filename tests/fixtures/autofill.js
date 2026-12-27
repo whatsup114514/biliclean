@@ -51,17 +51,23 @@
     return r.width > 0 && r.height > 0;
   }
 
+  // v1.0.4: the autofill target counts visible, loaded `.bili-video-card`s only.
+  // A `.bili-feed-card` wrapper is NOT itself a video card: the inline live
+  // recommendation has .bili-feed-card > .bili-live-card and no .bili-video-card
+  // (and wrapped ordinary videos are counted by the inner .bili-video-card).
   function cardElements() {
-    return Array.prototype.slice.call(
-      grid.querySelectorAll(':scope > .feed-card, :scope > .bili-feed-card, :scope > .bili-video-card')
-    );
+    return Array.prototype.slice.call(grid.querySelectorAll('.bili-video-card'));
   }
-
+  function isLoadedVideoCard(el) {
+    if (!visible(el)) return false;
+    var title = el.querySelector('.bili-video-card__info--tit');
+    return !!(title && String(title.textContent || '').trim().length > 0);
+  }
   state.visibleCardCount = function () {
-    return cardElements().filter(visible).length;
+    return cardElements().filter(isLoadedVideoCard).length;
   };
   state.visibleCardIds = function () {
-    return cardElements().filter(visible).map(function (el) { return el.getAttribute('data-qa-card'); });
+    return cardElements().filter(isLoadedVideoCard).map(function (el) { return el.getAttribute('data-qa-card'); });
   };
   state.anchorInfo = function () {
     if (!anchor || !anchor.isConnected) return null;

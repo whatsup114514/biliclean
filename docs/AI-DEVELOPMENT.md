@@ -1,6 +1,6 @@
 # AI 全程开发说明
 
-**项目**：BiliClean · 哔哩净化 **v1.0.3** ｜ **开发日期**：2026-12-26（v1.0.0–v1.0.1）、2026-12-27（v1.0.2–v1.0.3 与发布） ｜ **公开发布**：2026-12-27  
+**项目**：BiliClean · 哔哩净化 **v1.0.4** ｜ **开发日期**：2026-12-26（v1.0.0–v1.0.1）、2026-12-27（v1.0.2–v1.0.4 与发布） ｜ **公开发布**：2026-12-27  
 **声明**：本项目由 AI 全程开发。人类用户仅提出产品需求、反馈使用问题并授权发布，没有参与代码、测试、界面或文档的编写。
 
 ## 需求与授权
@@ -17,15 +17,17 @@
 
 随后用户又发来截图：首页右侧“换一换”下方有一个小方形游戏广告（“三国志 王道天下”），点击会打开广告页。AI 项目经理从当前 B 站首页 JS 的 `FixedAdCard` 组件与 CSS 确认，这是大卡关闭/频次受限后显示的 `.fixed-card > .btn-ad` 38×38 图标；v1.0.2 仅隐藏了 `.palette-button-adcard`，漏了 `.fixed-card` 根与 `.btn-ad`。builder 用 `.palette-button-wrap .fixed-card` 与 `.palette-button-wrap .btn-ad` 做作用域限定的修复，qa 新增 8 项三态回归并用 v1.0.2 基线证明旧版仍可点开广告，完成 v1.0.3 并更新发布。
 
+之后用户再发来截图：首页推荐网格第二排混入了一张“直播中”卡片，用户认为本不该出现。AI 项目经理在公开未登录首页滚动复现并抓到真实 DOM：主网格 `.container.is-version8 > .bili-feed-card` 内是 `.bili-live-card.is-rcmd`（没有 `.bili-video-card`），旧规则仅覆盖视频卡/广告徽标，所以漏出。builder 增加结构限定的 `FEED_LIVE_SELECTOR` 并归入 `promoVideos`、隐藏整个 `.bili-feed-card` wrapper；qa 新增 9 项直播卡与自动补齐协同回归，并以 v1.0.3 基线证明旧版漏出，完成 v1.0.4 并更新发布。
+
 除上述需求、缺陷反馈与发布授权外，没有人工提供的代码、设计稿、测试用例、文案或实现约束。
 
 ## 参与角色与分工
 
 | 角色 | 承担者 | 职责与产出 |
 | --- | --- | --- |
-| 项目经理 / 集成负责人 | **DeepSeek Harness 中的 AI 项目经理（lead）**，运行于 `deepseek-flash` 模型 | 需求拆解、范围与安全边界、编写 `PROJECT_BRIEF.md`、确定验收口径、分派子代理、审阅实现与证据、排查 v1.0.1 布局 / v1.0.2 首屏补齐 / v1.0.3 固定广告图标的根因、维护用户文档、生成发布包并完成发布 |
-| 实现子代理（builder） | **AI 子代理** | 独立编写 `extension/` 下 14 个扩展文件与图标、`docs/IMPLEMENTATION.md`；完成 v1.0.1 网格布局修复、v1.0.2 首屏自动补齐状态机与 v1.0.3 `FixedAdCard` 三态覆盖，并在真实 Edge 中做多宽度 live/夹具验证 |
-| 验收子代理（qa） | **AI 子代理** | 独立设计验收矩阵、编写脱敏夹具与自动化测试并在真实 Edge 中执行；发现并记录 v1.0.0 的三项缺陷，编写 v1.0.1 的 15 项布局回归、v1.0.2 的 17 项首屏补齐检查与 v1.0.3 的 8 项固定广告三态回归；产出 `tests/` 与 `docs/QA-REPORT.md`，不修改扩展源码 |
+| 项目经理 / 集成负责人 | **DeepSeek Harness 中的 AI 项目经理（lead）**，运行于 `deepseek-flash` 模型 | 需求拆解、范围与安全边界、编写 `PROJECT_BRIEF.md`、确定验收口径、分派子代理、审阅实现与证据、排查 v1.0.1 布局 / v1.0.2 首屏补齐 / v1.0.3 固定广告图标 / v1.0.4 信息流直播卡的根因、维护用户文档、生成发布包并完成发布 |
+| 实现子代理（builder） | **AI 子代理** | 独立编写 `extension/` 下 14 个扩展文件与图标、`docs/IMPLEMENTATION.md`；完成 v1.0.1 网格布局修复、v1.0.2 首屏自动补齐状态机、v1.0.3 `FixedAdCard` 三态覆盖与 v1.0.4 信息流直播卡结构规则，并在真实 Edge 中做多宽度 live/夹具验证 |
+| 验收子代理（qa） | **AI 子代理** | 独立设计验收矩阵、编写脱敏夹具与自动化测试并在真实 Edge 中执行；发现并记录 v1.0.0 的三项缺陷，编写 v1.0.1 的 15 项布局回归、v1.0.2 的 17 项首屏补齐检查、v1.0.3 的 8 项固定广告三态回归与 v1.0.4 的 9 项信息流直播回归；产出 `tests/` 与 `docs/QA-REPORT.md`，不修改扩展源码 |
 | 人类用户 | 需求方和发布授权方 | 提出产品需求、反馈布局与懒加载问题并授权上传 GitHub；不是开发者、测试者或文档作者 |
 
 ## 协作过程
@@ -41,25 +43,28 @@
 9. **v1.0.2 验收与发布**：qa 在冻结源码与发布 zip 上重新执行全量验收：**88 项测试 88 通过，0 失败，0 跳过**（unit 51/51 + 真实 Edge E2E 37/37）。更新 GitHub `main`、标签 `v1.0.2` 与 Release，附发布包和 SHA-256 校验文件。
 10. **v1.0.3 固定广告图标修复**：用户发来首页右侧红圈截图，指出小方形游戏广告点击会打开广告页。项目经理抓取并阅读首页 bundle `index-48c13370.js` 的 `FixedAdCard` 组件、对应 CSS 与已保存的 live DOM：大卡第一态被 `.palette-button-adcard` 覆盖，但关闭/频次受限后组件只渲染 `.fixed-card > .btn-ad`（38×38 图标、点击 `window.open(jump_url)`）与 `.line`，旧规则漏网。builder 在 `PAGE_AD_SELECTORS` 新增作用域限定的 `.palette-button-wrap .fixed-card`（主修复，整块广告 wrapper 隐藏、不留空白）与 `.palette-button-wrap .btn-ad`（防御 fallback），不全局匹配 `.fixed-card` 或 `.btn-ad`，不影响稍后再看、换一换、刷新、回到顶部等正常按钮；版本升 1.0.3。qa 新建三态夹具和 5 项真实 Edge E2E + 3 项静态/夹具检查，证明 v1.0.2 基线仍可见可点旧 `.btn-ad`、v1.0.3 隐藏且点击穿透不到广告。
 11. **v1.0.3 验收与发布**：qa 在冻结源码与发布 zip 上重新执行全量验收：**96 项测试 96 通过，0 失败，0 跳过**（unit 54/54 + 真实 Edge E2E 42/42）。更新 GitHub `main`、标签 `v1.0.3` 与 Release，附发布包和 SHA-256 校验文件。
+12. **v1.0.4 信息流直播卡修复**：用户发来首页红圈截图，指出推荐网格第二排混入了一张“直播中”卡片。项目经理在公开未登录 live 首页滚动复现并抓取 DOM：这是 `.container.is-version8 > .bili-feed-card > .bili-live-card.is-rcmd`（外层 `.bili-feed-card` 是网格直接子项，内层直播卡含 `.bili-live-card__wrap`、live.bilibili.com 图片链接、“直播中”标签，无 `.bili-video-card`）。builder 新增结构限定的 `FEED_LIVE_SELECTOR = '.container.is-version8 .bili-feed-card > .bili-live-card.is-rcmd'`，在 `promoVideos` 下把整个 `.bili-feed-card` wrapper 隐藏；不按文案/链接猜测，不隐藏独立直播区、普通视频卡或非推荐直播；popup 描述补充“混入信息流的直播”。qa 新增 3 项夹具/静态检查 + 6 项真实 Edge E2E（含隐藏直播后自动补齐到 8 的协同证明），并用 v1.0.3 基线证明旧版漏出直播 wrapper。
+13. **v1.0.4 验收与发布**：qa 在冻结源码与发布 zip 上重新执行全量验收：**105 项测试 105 通过，0 失败，0 跳过**（unit 57/57 + 真实 Edge E2E 48/48）。更新 GitHub `main`、标签 `v1.0.4` 与 Release，附发布包和 SHA-256 校验文件。
 
 ## 可核验结果
 
 | 项目 | 结果 | 证据 |
 | --- | --- | --- |
-| 自动化验收 | **96 / 96 通过**，0 失败，0 跳过（unit 54，e2e 42） | [QA 验收报告](QA-REPORT.md)、[测试说明](../tests/README.md) |
+| 自动化验收 | **105 / 105 通过**，0 失败，0 跳过（unit 57，e2e 48） | [QA 验收报告](QA-REPORT.md)、[测试说明](../tests/README.md) |
 | v1.0.1 布局回归 | 4 列 @1280/1366/1399、5 列 @1400/1440/1600；分段 hydrate、banners 开关恢复原布局、旧版 known-bad 必失败 | [QA 验收报告](QA-REPORT.md) §5、§7 |
 | v1.0.2 首屏补齐 | 4 列 6→8、5 列 8→10；scrollY 保持 0；anchor 样式还原；不无限加载；开关/路由/无 anchor/加载无响应/换一换；v1.0.1 known-bad 必失败 | [QA 验收报告](QA-REPORT.md) §5、§7 |
 | v1.0.3 固定广告三态 | `.fixed-card` 大卡/悬浮卡/关闭后的 `.btn-ad` 全部隐藏；正常侧栏按钮保留；`pageAds`/总开关恢复；v1.0.2 known-bad 必失败 | [QA 验收报告](QA-REPORT.md) §5、§7 |
+| v1.0.4 信息流直播卡 | `.bili-feed-card > .bili-live-card.is-rcmd` 整格隐藏、计 promoVideos；普通视频/独立直播/非推荐 live 保留；promoVideos 与总开关恢复；隐藏后自动补齐到 8；v1.0.3 known-bad 必失败 | [QA 验收报告](QA-REPORT.md) §5、§7 |
 | 真实浏览器验收 | Windows 11 + Microsoft Edge 159.0.4402.78，真实未打包扩展、service worker、action popup、真实键盘输入 | `tests/e2e/`、`docs/QA-REPORT.md` |
-| 发布包 | 14 个文件，52,464 bytes，zip 根目录直接含 `manifest.json`，v1.0.3 | [发布包](../dist/BiliClean-v1.0.3.zip)、[SHA-256](../dist/SHA256SUMS.txt) |
+| 发布包 | 14 个文件，53,184 bytes，zip 根目录直接含 `manifest.json`，v1.0.4 | [发布包](../dist/BiliClean-v1.0.4.zip)、[SHA-256](../dist/SHA256SUMS.txt) |
 | 发布包验收 | 解压到临时目录后用真实 Edge 加载成功，首页夹具实际隐藏 5 个目标 | [QA 验收报告](QA-REPORT.md) §7 |
 | 权限 | 仅 `storage`；无 `tabs`、`webRequest`、`host_permissions` 或远程代码 | `extension/manifest.json`、[实现说明](IMPLEMENTATION.md) |
-| 真实站点抽查 | builder 对公开未登录首页/搜索/视频页面做只读结构抽查；v1.0.1 live 首页在 1140–1600px 多宽度、重复刷新、动态改宽和滚动加载下对齐；v1.0.2 live 首页 1280/1440 已加载卡数 ≥ 目标、未误触发补齐；lead 在 live 未登录首页临时隐藏 9 张已加载卡（可见已加载卡 15→6）后，扩展约 4 秒后自动加载下一批至可见 13、`scrollY` 保持 0、anchor 样式还原；v1.0.3 builder 用当前首页 JS/CSS 源证据 + live 注入 `.fixed-card > .btn-ad` 验证三态 | [实现说明](IMPLEMENTATION.md) §9、§11、§12；QA 验收报告 §5 |
+| 真实站点抽查 | builder 对公开未登录首页/搜索/视频页面做只读结构抽查；v1.0.1 live 首页在 1140–1600px 多宽度、重复刷新、动态改宽和滚动加载下对齐；v1.0.2 live 首页 1280/1440 已加载卡数 ≥ 目标、未误触发补齐；lead 在 live 未登录首页临时隐藏 9 张已加载卡（可见已加载卡 15→6）后，扩展约 4 秒后自动加载下一批至可见 13、`scrollY` 保持 0、anchor 样式还原；v1.0.3 builder 用当前首页 JS/CSS 源证据 + live 注入 `.fixed-card > .btn-ad` 验证三态；v1.0.4 lead 在 live 未登录首页滚动复现真实 `.bili-feed-card > .bili-live-card.is-rcmd` 并抓取 DOM | [实现说明](IMPLEMENTATION.md) §9、§11–§13；QA 验收报告 §5 |
 
 发布包 SHA-256：
 
 ```text
-7313cbf2fe0324d0dd6ef14ab665d0e29ea97ab3b9a2405709f3441b1505c01c
+32ad678484e940eb8769f69811842b5c33f96edf44d308115fd69807e1636e55
 ```
 
 ## 真实性与边界声明
@@ -67,7 +72,7 @@
 - **AI 开发、无人工代写**：扩展代码、样式、图标、测试、夹具、README、实现说明、QA 报告与本说明均由 AI 生成；人类用户只提出需求、反馈问题并授权发布，没有人工编写的代码或测试需要单独署名。
 - **真实浏览器验证**：自动化验收在 Windows 11 + Microsoft Edge 159 的真实未打包扩展环境中执行，并非只有静态模拟；测试页面使用本机夹具与 Playwright 路由，不登录线上账号、不依赖外网。
 - **公开站点抽查**：开发过程中对公开未登录的 B 站首页、搜索页、视频页做过只读 DOM 抽查，并记录日期；这些页面实时变化，不作为可重复的自动化测试依赖。
-- **未实测范围**：自动化浏览器验收只使用 Microsoft Edge 159（Chromium）与离线夹具；用户实机环境为 Chrome，但修复后的 v1.0.3 未在 Google Chrome 上重新执行自动化验收。用户登录态下“首屏 8 个槽中 2 个推广被隐藏后仅 6 卡”的精确状态未在未登录 live 复现，自动补齐由真实结构的脱敏夹具与公开未登录首页的加载机制验证；v1.0.3 的 `.btn-ad` 小图标未在未登录 live 中自然出现（来自首页 bundle/CSS 的真实组件结构 + live 注入状态与三态夹具）。Firefox、Safari、移动端不在本版支持范围。登录态专属页面、番剧页、动态页的更多广告形态未逐一线上验证；不拦截网络请求，不处理片内广告、口播或 UP 主商单。
+- **未实测范围**：自动化浏览器验收只使用 Microsoft Edge 159（Chromium）与离线夹具；用户实机环境为 Chrome，但修复后的 v1.0.4 未在 Google Chrome 上重新执行自动化验收。用户登录态下“首屏 8 个槽中 2 个推广被隐藏后仅 6 卡”的精确状态未在未登录 live 复现，自动补齐由真实结构的脱敏夹具与公开未登录首页的加载机制验证；v1.0.3 的 `.btn-ad` 小图标未在未登录 live 中自然出现（来自首页 bundle/CSS 的真实组件结构 + live 注入状态与三态夹具）；v1.0.4 的 `.bili-feed-card > .bili-live-card.is-rcmd` 已在 live 未登录首页真实出现并抓取 DOM，之后用该真实结构的脱敏夹具与自动补齐协同用例验收。Firefox、Safari、移动端不在本版支持范围。登录态专属页面、番剧页、动态页的更多广告形态未逐一线上验证；不拦截网络请求，不处理片内广告、口播或 UP 主商单。
 - **已知产品边界**：规则依赖当前 B 站 DOM；未识别的新版式采用失败开放（可能漏清，不会猜测隐藏）。详细限制与残余风险见 [README](../README.md)、[实现说明](IMPLEMENTATION.md) 与 [QA 验收报告](QA-REPORT.md)。
 
 ## 许可

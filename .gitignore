@@ -18,6 +18,9 @@ tests/artifacts/e2e/*
 !tests/artifacts/e2e/fixed-ad-v102-baseline.png
 !tests/artifacts/e2e/fixed-ad-probe-default.png
 !tests/artifacts/e2e/fixed-ad-probe-pageads-off.png
+!tests/artifacts/e2e/inline-live-after.png
+!tests/artifacts/e2e/autofill-inline-live-after.png
+!tests/artifacts/e2e/inline-live-v103-baseline.png
 
 # Local unpacked installation / preview extraction; not part of the source tree
 /dist/BiliClean-v1.0.0/

@@ -1,0 +1,59 @@
+/*
+ * v1.0.4 inline live recommendation fixture extras.
+ * Loaded after layout-bilibili.css (4-column .container.is-version8 grid).
+ * The live-card class/child names mirror the real inline recommendation DOM
+ * captured from the public home page on 2026-12-27 (see BILIBILI-LIVE-EVIDENCE):
+ *   .bili-feed-card > .bili-live-card.is-rcmd.enable-no-interest
+ *     > .bili-live-card__wrap > .bili-live-card__image--link ...
+ *     > .v-inline-live-player / .bili-live-card__info--living__text / .bili-live-card__info--tit
+ * All sizes/text are synthetic. No remote assets are used in tests.
+ */
+.qa-page-title { padding-top: 14px; }
+.bili-feed-card > .bili-live-card { height: 100%; min-width: 0; }
+.bili-live-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fff;
+  color: #18191c;
+  font-size: 12px;
+}
+.bili-live-card__wrap { display: flex; flex-direction: column; gap: 4px; min-height: 0; flex: 1; }
+.bili-live-card__image--link { display: block; min-height: 0; text-decoration: none; color: inherit; }
+.bili-live-card__image { position: relative; height: 112px; border-radius: 6px; overflow: hidden; background: #eadfff; }
+.bili-live-card__cover { display: block; width: 100%; height: 100%; }
+.bili-live-card__cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bili-live-card__stats {
+  position: absolute; left: 8px; right: 8px; bottom: 6px;
+  display: flex; align-items: center; gap: 4px;
+  color: #fff; font-size: 11px; line-height: 1.2;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+}
+.bili-live-card__stats--item { display: inline-flex; align-items: center; gap: 2px; }
+.bili-live-card__stats--icon { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #fff; opacity: 0.8; }
+.bili-live-card__stats--area { opacity: 0.9; }
+.v-inline-live-player { position: absolute; inset: 0; pointer-events: none; }
+.bili-live-card__info { padding-top: 2px; min-width: 0; }
+.bili-live-card__info--text { min-width: 0; }
+.bili-live-card__info--tit { margin: 0; font-size: 12px; line-height: 1.45; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bili-live-card__info--tit a { display: block; color: inherit; text-decoration: none; overflow: hidden; text-overflow: ellipsis; }
+.bili-live-card__info--living { display: inline-flex; align-items: center; gap: 2px; color: #ff4d8d; font-size: 11px; font-weight: 600; margin-right: 4px; }
+.bili-live-card__info--living img { display: inline-block; width: 12px; height: 12px; vertical-align: -2px; }
+.bili-live-card__info--living__text { letter-spacing: 0.2px; }
+.bili-live-card__info--uname { display: none; }
+
+/* The independent "正在直播" section is outside the is-version8 recommendation grid. */
+.qa-live-section { padding: 8px 60px 70px; }
+.qa-live-section h2 { margin: 18px 0 4px; font-size: 20px; line-height: 1.4; }
+.qa-live-section p { margin: 0 0 12px; color: #61666d; font-size: 13px; }
+.qa-live-cards { display: flex; flex-wrap: wrap; gap: 20px; }
+.qa-live-cards > .bili-live-card { width: 275px; height: 228px; border: 1px solid #e3e5e7; border-radius: 8px; background: #fffdf0; }
+.qa-live-cards > .bili-live-card .bili-live-card__image { background: #ffe9b3; }
+.qa-note { margin: 12px 60px 0; padding: 10px 14px; border: 1px dashed #c9cdd4; border-radius: 8px; color: #61666d; font-size: 12px; line-height: 1.7; }
+.qa-feed-caption { margin: 0 60px; padding: 16px 0 0; color: #61666d; font-size: 13px; line-height: 1.7; }
+.qa-feed-caption h1 { margin: 0 0 4px; font-size: 20px; color: #18191c; }
+.qa-card-link { color: #0066cc; text-decoration: none; }
