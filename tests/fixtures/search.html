@@ -1,0 +1,221 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>python-哔哩哔哩_bilibili</title>
+  <link rel="stylesheet" href="/qa-fixture.css">
+</head>
+<body>
+<div id="app">
+  <div class="search-page">
+    <div class="search-nav">
+      <a class="search-logo" href="/">bilibili</a>
+      <input class="search-input" type="search" value="python" aria-label="搜索关键词">
+      <button type="button">搜索</button>
+    </div>
+    <div class="search-tabs">
+      <a class="search-tab active" href="/all?keyword=python">综合</a>
+      <a class="search-tab" href="/video?keyword=python">视频</a>
+      <a class="search-tab" href="/bangumi?keyword=python">番剧</a>
+      <a class="search-tab" href="/live?keyword=python">直播</a>
+      <a class="search-tab" href="/user?keyword=python">用户</a>
+    </div>
+    <div class="brand-ad-list"></div>
+
+    <div class="video-list row" id="search-video-list">
+      <div class="col_3 col_xs_1_5 col_md_2 col_xl_1_7 mb_x40" id="search-cell-01" data-qa-kind="normal">
+        <div class="bili-video-card">
+          <div class="bili-video-card__wrap">
+            <a class="bili-video-card__image--wrap" href="https://www.bilibili.com/video/BV1Py4y1b7Aa?spm_id_from=333.337.search-card.all.click&amp;spmid=333.337&amp;trackid=web_pegasus_0.router-web-pegasus-1&amp;vd_source=qa" target="_blank" rel="noopener">
+              <div class="bili-video-card__image"><div class="qa-thumb"><span class="qa-thumb-label">搜索普通结果 · 01</span></div></div>
+            </a>
+            <div class="bili-video-card__info">
+              <a href="https://www.bilibili.com/video/BV1Py4y1b7Aa" target="_blank" rel="noopener"><h3 class="bili-video-card__info--tit">Python 零基础入门：变量、循环与函数</h3></a>
+              <div class="bili-video-card__info--owner"><span>UP主 · 编程小课堂</span></div>
+              <div class="bili-video-card__stats"><span class="bili-video-card__stats--view">播放 52.1 万</span><span class="bili-video-card__stats--like">点赞 3.1 万</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col_3 col_xs_1_5 col_md_2 col_xl_1_7 mb_x40" id="search-cell-02" data-qa-kind="ad" data-qa-ad="stats-ad-svg">
+        <div class="bili-video-card">
+          <div class="bili-video-card__wrap">
+            <a class="bili-video-card__image--wrap" href="https://www.bilibili.com/video/BV1Ad411c7aa?spm_id_from=333.337.search-card.all.click&amp;spmid=333.337&amp;trackid=web_pegasus_1.router-web-pegasus-1&amp;creative_id=990011&amp;caid=990011" target="_blank" rel="noopener">
+              <div class="bili-video-card__image"><div class="qa-thumb"><span class="qa-thumb-label">搜索广告 · 02</span></div></div>
+            </a>
+            <div class="bili-video-card__info">
+              <a href="https://www.bilibili.com/video/BV1Ad411c7aa?creative_id=990011&amp;caid=990011" target="_blank" rel="noopener"><h3 class="bili-video-card__info--tit">雅思口语 7 分冲刺：外教 1 对 1 试听课</h3></a>
+              <div class="bili-video-card__info--owner"><span>UP主 · 口语提分营</span></div>
+              <div class="bili-video-card__stats">
+                <span class="bili-video-card__stats--view">播放 3.2 万</span>
+                <span class="bili-video-card__stats--ad"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3h10v10H3z" fill="currentColor"></path></svg></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col_3 col_xs_1_5 col_md_2 col_xl_1_7 mb_x40" id="search-cell-03" data-qa-kind="normal">
+        <div class="bili-video-card">
+          <div class="bili-video-card__wrap">
+            <a class="bili-video-card__image--wrap" href="https://www.bilibili.com/video/BV1Tr4y1f7Ab?spm_id_from=333.337.search-card.all.click&amp;spmid=333.337&amp;trackid=web_pegasus_2.router-web-pegasus-1&amp;vd_source=qa" target="_blank" rel="noopener">
+              <div class="bili-video-card__image"><div class="qa-thumb"><span class="qa-thumb-label">搜索普通结果 · 03</span></div></div>
+            </a>
+            <div class="bili-video-card__info">
+              <a href="https://www.bilibili.com/video/BV1Tr4y1f7Ab" target="_blank" rel="noopener"><h3 class="bili-video-card__info--tit">广告拍摄幕后：一支 30 秒短片如何诞生</h3></a>
+              <div class="bili-video-card__info--owner"><span>UP主 · 广告研究所</span></div>
+              <div class="bili-video-card__stats"><span class="bili-video-card__stats--view">播放 8.8 万</span><span class="bili-video-card__stats--like">点赞 1201</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col_3 col_xs_1_5 col_md_2 col_xl_1_7 mb_x40" id="search-cell-04" data-qa-kind="ad" data-qa-ad="info-ad-badge">
+        <div class="bili-video-card">
+          <div class="bili-video-card__wrap">
+            <a class="bili-video-card__image--wrap" href="https://www.bilibili.com/video/BV1Zx411n7Ab?spm_id_from=333.337.search-card.all.click&amp;spmid=333.337&amp;trackid=web_pegasus_3.router-web-pegasus-1&amp;vd_source=qa" target="_blank" rel="noopener">
+              <div class="bili-video-card__image"><div class="qa-thumb"><span class="qa-thumb-label">搜索广告 · 04</span></div></div>
+            </a>
+            <div class="bili-video-card__info">
+              <a href="https://www.bilibili.com/video/BV1Zx411n7Ab" target="_blank" rel="noopener"><h3 class="bili-video-card__info--tit">考研数学全程班：高数强化阶段规划</h3></a>
+              <div class="bili-video-card__info--owner"><span class="bili-video-card__info--ad">广告</span><span>UP主 · 数学研习社</span></div>
+              <div class="bili-video-card__stats"><span class="bili-video-card__stats--view">播放 2.6 万</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col_3 col_xs_1_5 col_md_2 col_xl_1_7 mb_x40" id="search-cell-05" data-qa-kind="course">
+        <div class="bili-video-card">
+          <div class="bili-video-card__wrap">
+            <a class="bili-video-card__image--wrap" href="https://www.bilibili.com/cheese/play/ss1001?spm_id_from=333.337.search-card.all.click" target="_blank" rel="noopener">
+              <div class="bili-video-card__image"><div class="qa-thumb"><span class="qa-thumb-label">付费课程商品卡 · 05</span></div></div>
+            </a>
+            <div class="bili-video-card__info">
+              <a href="https://www.bilibili.com/cheese/play/ss1001" target="_blank" rel="noopener"><h3 class="bili-video-card__info--tit">Python 数据分析系统课（付费课程）</h3></a>
+              <div class="bili-video-card__info--owner"><span>UP主 · 数据研习社</span></div>
+              <div class="bili-video-card__stats"><span class="bili-video-card__stats--view">120 课时</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col_3 col_xs_1_5 col_md_2 col_xl_1_7 mb_x40" id="search-cell-06" data-qa-kind="normal">
+        <div class="bili-video-card">
+          <div class="bili-video-card__wrap">
+            <a class="bili-video-card__image--wrap" href="https://www.bilibili.com/video/BV1Qp4y1j7Ac?spm_id_from=333.337.search-card.all.click&amp;spmid=333.337&amp;trackid=web_pegasus_4.router-web-pegasus-1&amp;vd_source=qa" target="_blank" rel="noopener">
+              <div class="bili-video-card__image"><div class="qa-thumb"><span class="qa-thumb-label">搜索普通结果 · 06</span></div></div>
+            </a>
+            <div class="bili-video-card__info">
+              <a href="https://www.bilibili.com/video/BV1Qp4y1j7Ac" target="_blank" rel="noopener"><h3 class="bili-video-card__info--tit">用 Python 自动整理桌面文件：十个实用脚本</h3></a>
+              <div class="bili-video-card__info--owner"><span>UP主 · 效率工具箱</span></div>
+              <div class="bili-video-card__stats"><span class="bili-video-card__stats--view">播放 17.7 万</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col_3 col_xs_1_5 col_md_2 col_xl_1_7 mb_x40" id="search-cell-07" data-qa-kind="normal">
+        <div class="bili-video-card">
+          <div class="bili-video-card__wrap">
+            <a class="bili-video-card__image--wrap" href="https://www.bilibili.com/video/BV1Wy4y1s7Ad?spm_id_from=333.337.search-card.all.click&amp;spmid=333.337&amp;trackid=web_pegasus_5.router-web-pegasus-1&amp;vd_source=qa" target="_blank" rel="noopener">
+              <div class="bili-video-card__image"><div class="qa-thumb"><span class="qa-thumb-label">搜索普通结果 · 07</span></div></div>
+            </a>
+            <div class="bili-video-card__info">
+              <a href="https://www.bilibili.com/video/BV1Wy4y1s7Ad" target="_blank" rel="noopener"><h3 class="bili-video-card__info--tit">大学英语四级听力训练：精听方法分享</h3></a>
+              <div class="bili-video-card__info--owner"><span>UP主 · 英语自习室</span></div>
+              <div class="bili-video-card__stats"><span class="bili-video-card__stats--view">播放 23.4 万</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col_3 col_xs_1_5 col_md_2 col_xl_1_7 mb_x40" id="search-cell-08" data-qa-kind="ad" data-qa-ad="creative-ad-svg">
+        <div class="bili-video-card">
+          <div class="bili-video-card__wrap">
+            <a class="bili-video-card__image--wrap" href="https://www.bilibili.com/video/BV1Kw4m1E7Ae?spm_id_from=333.337.search-card.all.click&amp;spmid=333.337&amp;trackid=web_pegasus_6.router-web-pegasus-1&amp;creative_id=990014&amp;caid=990014" target="_blank" rel="noopener">
+              <div class="bili-video-card__image"><div class="qa-thumb"><span class="qa-thumb-label">搜索广告 · 08</span></div></div>
+            </a>
+            <div class="bili-video-card__info">
+              <a href="https://www.bilibili.com/video/BV1Kw4m1E7Ae?creative_id=990014" target="_blank" rel="noopener"><h3 class="bili-video-card__info--tit">留学申请季：文书修改体验服务</h3></a>
+              <div class="bili-video-card__info--owner"><span>UP主 · 留学规划中心</span></div>
+              <div class="bili-video-card__stats">
+                <span class="bili-video-card__stats--view">播放 1.5 万</span>
+                <svg class="bili-video-card__info--creative-ad" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3h10v10H3z" fill="currentColor"></path></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col_3 col_xs_1_5 col_md_2 col_xl_1_7 mb_x40" id="search-cell-09" data-qa-kind="normal">
+        <div class="bili-video-card">
+          <div class="bili-video-card__wrap">
+            <a class="bili-video-card__image--wrap" href="https://www.bilibili.com/video/BV1Mn4y1P7Af?spm_id_from=333.337.search-card.all.click&amp;spmid=333.337&amp;trackid=web_pegasus_7.router-web-pegasus-1&amp;vd_source=qa" target="_blank" rel="noopener">
+              <div class="bili-video-card__image"><div class="qa-thumb"><span class="qa-thumb-label">搜索普通结果 · 09</span></div></div>
+            </a>
+            <div class="bili-video-card__info">
+              <a href="https://www.bilibili.com/video/BV1Mn4y1P7Af" target="_blank" rel="noopener"><h3 class="bili-video-card__info--tit">推广运营面试题拆解：活动复盘怎么写</h3></a>
+              <div class="bili-video-card__info--owner"><span>UP主 · 市场部观察</span></div>
+              <div class="bili-video-card__stats"><span class="bili-video-card__stats--view">播放 6.4 万</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col_3 col_xs_1_5 col_md_2 col_xl_1_7 mb_x40" id="search-cell-10" data-qa-kind="ad" data-qa-ad="stats-text">
+        <div class="bili-video-card">
+          <div class="bili-video-card__wrap">
+            <a class="bili-video-card__image--wrap" href="https://www.bilibili.com/video/BV1Hm4y1Q7Ag?spm_id_from=333.337.search-card.all.click&amp;spmid=333.337&amp;trackid=web_pegasus_8.router-web-pegasus-1&amp;vd_source=qa" target="_blank" rel="noopener">
+              <div class="bili-video-card__image"><div class="qa-thumb"><span class="qa-thumb-label">搜索广告 · 10</span></div></div>
+            </a>
+            <div class="bili-video-card__info">
+              <a href="https://www.bilibili.com/video/BV1Hm4y1Q7Ag" target="_blank" rel="noopener"><h3 class="bili-video-card__info--tit">高效背单词：词根词缀记忆法公开课</h3></a>
+              <div class="bili-video-card__info--owner"><span>UP主 · 单词研究所</span></div>
+              <div class="bili-video-card__stats">
+                <span class="bili-video-card__stats--view">播放 9801</span>
+                <span class="bili-video-card__stats--text">赞助</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col_3 col_xs_1_5 col_md_2 col_xl_1_7 mb_x40" id="search-cell-11" data-qa-kind="course">
+        <div class="bili-video-card">
+          <div class="bili-video-card__wrap">
+            <a class="bili-video-card__image--wrap" href="https://www.bilibili.com/cheese/play/ep2002?spm_id_from=333.337.search-card.all.click" target="_blank" rel="noopener">
+              <div class="bili-video-card__image"><div class="qa-thumb"><span class="qa-thumb-label">付费课程商品卡 · 11</span></div></div>
+            </a>
+            <div class="bili-video-card__info">
+              <a href="https://www.bilibili.com/cheese/play/ep2002" target="_blank" rel="noopener"><h3 class="bili-video-card__info--tit">考研英语二 · 阅读精讲（付费课程）</h3></a>
+              <div class="bili-video-card__info--owner"><span>UP主 · 研途英语</span></div>
+              <div class="bili-video-card__stats"><span class="bili-video-card__stats--view">64 课时</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col_3 col_xs_1_5 col_md_2 col_xl_1_7 mb_x40" id="search-cell-12" data-qa-kind="normal">
+        <div class="bili-video-card">
+          <div class="bili-video-card__wrap">
+            <a class="bili-video-card__image--wrap" href="https://www.bilibili.com/video/BV1Jx4y1K7Ah?spm_id_from=333.337.search-card.all.click&amp;spmid=333.337&amp;trackid=web_pegasus_9.router-web-pegasus-1&amp;vd_source=qa" target="_blank" rel="noopener">
+              <div class="bili-video-card__image"><div class="qa-thumb"><span class="qa-thumb-label">搜索普通结果 · 12</span></div></div>
+            </a>
+            <div class="bili-video-card__info">
+              <a href="https://www.bilibili.com/video/BV1Jx4y1K7Ah" target="_blank" rel="noopener"><h3 class="bili-video-card__info--tit">赞助商合作教程：品牌联名活动复盘</h3></a>
+              <div class="bili-video-card__info--owner"><span>UP主 · 品牌活动笔记</span></div>
+              <div class="bili-video-card__stats"><span class="bili-video-card__stats--view">播放 4.1 万</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="search-empty-note" id="search-end-note">—— 没有更多了 ——</p>
+  </div>
+</div>
+</body>
+</html>

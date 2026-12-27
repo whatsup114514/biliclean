@@ -1,0 +1,186 @@
+# BiliClean · 哔哩净化
+
+> **AI 全程开发声明**：BiliClean（哔哩净化）由 **AI 全程开发**。DeepSeek Harness 中的 AI 项目经理（lead）负责需求分析、方案与验收标准、代码审阅、集成和发布；AI 实现子代理（builder）负责扩展编码与实现文档；AI 验收子代理（qa）负责独立编写并执行测试。人类用户仅提出需求、反馈问题并授权发布，未参与代码或测试的编写。详见 [AI 全程开发说明](docs/AI-DEVELOPMENT.md)。
+
+**把注意力留给真正想看的内容。**
+
+BiliClean（当前版本 **v1.0.1**）是一款面向桌面 Chrome / Edge 的 **Manifest V3** 扩展，用于隐藏哔哩哔哩网页版中的商业广告、带明确广告标记的推广视频与推广位。它只处理页面上的广告标记，不按标题、UP 主或内容喜好猜测，也不修改视频播放器、评论和弹幕。
+
+GitHub 仓库：[whatsup114514/biliclean](https://github.com/whatsup114514/biliclean)　｜　[Releases](https://github.com/whatsup114514/biliclean/releases)
+
+![BiliClean 弹窗（明亮模式）](docs/screenshots/popup-light.png)
+
+## 功能
+
+- **推广视频卡片**：隐藏首页、搜索、视频推荐与动态中带广告徽标或明确投放链接的卡片；搜索页会连同所在网格单元一起隐藏，不留空列。
+- **首页横幅与轮播**：隐藏首页顶部横幅、推荐轮播与分区推广卡，同时保留顶部导航、频道栏和普通视频卡片。
+- **页面广告位**：隐藏视频页、番剧页等位置标注明确的站内广告槽和浮动广告卡。
+- **搜索课程推广**：隐藏搜索结果网格中的付费课程商品卡（链接含 `/cheese/play/`），可在弹窗中单独关闭。
+- **即时可控**：总开关加四个分类开关，切换立即生效，刷新后保留设置；弹窗显示当前页面各分类的清理数量，工具栏角标同步显示当前标签页的清理总数。
+- **本地运行**：不发起网络请求，不加载远程代码，不收集或上传任何浏览数据。
+
+| 弹窗（深色模式） | 搜索页夹具（隐藏后） |
+| --- | --- |
+| ![BiliClean 弹窗（深色模式）](docs/screenshots/popup-dark.png) | ![搜索页隐藏广告和课程推广后的网格](docs/screenshots/search-after.png) |
+
+> 截图来自离线测试页面与真实 Edge 扩展环境；画面中的视频与账号均为脱敏夹具内容。
+
+## 更新记录
+
+### v1.0.1
+
+- 修复首次打开首页时，推荐轮播隐藏后，B 站网格中混排的 `.feed-card`、`.bili-video-card`、`.bili-feed-card`、`.load-more-anchor` 等直接子项残留不同顶部外边距（22px / 40px），导致第二排视频左右错位的问题；现在隐藏轮播期间统一网格内直接子项的顶边，行间距保持一致。
+- 新增多列宽、分阶段 hydration、分类开关恢复原布局、旧版已知缺陷可复现的布局回归测试。
+
+### v1.0.0
+
+- 首个版本：推广视频卡片、首页横幅与轮播、页面广告位、搜索课程推广过滤，以及弹窗开关、统计和工具栏角标。
+
+## 安装
+
+系统要求：Windows / macOS / Linux 上的桌面 Chromium 浏览器，**Chrome 120 或更新版本**（也兼容同代 Edge）。无需构建，也无需安装任何运行时依赖。
+
+### 使用发布包（推荐）
+
+1. 下载发布包 [BiliClean-v1.0.1.zip](dist/BiliClean-v1.0.1.zip)（也可从 [GitHub Release](https://github.com/whatsup114514/biliclean/releases/tag/v1.0.1) 下载；校验值见 [dist/SHA256SUMS.txt](dist/SHA256SUMS.txt)）。
+2. 将 zip 解压到一个独立文件夹，确认文件夹内直接包含 `manifest.json`。
+3. 在 Chrome 地址栏打开 `chrome://extensions`，打开右上角的 **开发者模式**，点击 **加载已解压的扩展程序**，选择第 2 步的文件夹。Edge 对应页面为 `edge://extensions`。
+4. 点击浏览器工具栏的拼图图标，将 **BiliClean · 哔哩净化** 固定到工具栏。
+5. 打开哔哩哔哩页面，或**刷新已经打开的 B 站标签页**。扩展只会在页面加载时注入，所以安装前已打开的标签页需要刷新一次。
+
+> 请加载“解压后的文件夹”，不要直接把 zip 或 `extension/` 压缩包拖进扩展管理页。
+
+### 直接从源码加载
+
+在 `chrome://extensions` 的“加载已解压的扩展程序”中选择本仓库的 [extension](extension/) 目录（包含 `manifest.json` 的那一层）即可。源码目录与发布包内容一致。
+
+### 从旧版升级
+
+将新版 `extension/` 文件夹（或新解压的发布包）替换到之前加载的位置，然后在 `chrome://extensions` 点击 BiliClean 卡片上的“重新加载”，再刷新已打开的哔哩哔哩页面。弹窗标题栏应显示 `v1.0.1`。
+
+## 使用
+
+点击工具栏里的 BiliClean 图标打开弹窗：
+
+- 顶部状态卡显示当前页面是“已清理 N 处推广”“当前页面很干净”或已暂停；有结果时按分类展示数量。
+- **总开关**关闭后，页面立即恢复原样，四个分类设置保留；重新打开即重新扫描当前页面。
+- 四个分类开关默认全部开启，可分别控制：
+
+| 开关 | 设置键 | 默认 | 会隐藏什么 |
+| --- | --- | --- | --- |
+| 推广视频 | `promoVideos` | 开 | 带明确广告徽标或投放参数/链接的视频卡片与推荐项 |
+| 首页横幅 | `banners` | 开 | 首页顶部横幅、推荐轮播、首页推广位 |
+| 页面广告 | `pageAds` | 开 | 播放页等位置明确标注的广告槽、浮动广告卡 |
+| 搜索课程推广 | `courseCards` | 开 | 搜索结果网格中指向 `/cheese/play/` 的付费课程商品卡 |
+
+- 设置保存在浏览器自己的 `chrome.storage.sync` 中（键名 `settings`）。登录 Chrome 同步账号时，由浏览器负责同步设置。
+- 修改设置不需要刷新页面；在非 B 站页面也可以调整设置，将在打开 B 站页面后生效。
+- 如果 B 站页面是在安装或更新扩展之前打开的，弹窗会提示刷新后再试。
+
+## 判定原则与安全设计
+
+BiliClean 宁愿漏掉一条不认识的广告，也不隐藏正常内容。规则只认可验证过的明确信号：
+
+- 广告徽标：`.bili-video-card__stats--ad`、`.bili-video-card__info--ad`、`.bili-video-card__info--creative-ad`，或统计栏里完整的“广告 / 赞助 / 推广”文字；
+- 卡片内的广告投放链接：`cm.bilibili.com` 或带 `creative_id` 查询参数；
+- 已知的明确广告槽类名，例如 `.ad-report`、`#slide_ad`、`.video-card-ad-small`、`.palette-button-adcard` 等；
+- 首页专属容器中的横幅与轮播；通用 `.vui_carousel` / `.carousel-area` 类名只在首页 header / 推荐轮播上下文中才会命中；
+- 搜索上下文中，卡片内链接指向 `/cheese/play/` 的课程商品卡。
+
+以下内容**不会**被当作广告：标题、UP 主名或简介里出现“广告”“推广”“赞助”等词；单独的 `trackid`、`spmid`、`caid` 或 `data-loc-id` 参数；视频播放器、评论区、弹幕、普通推荐卡片和直播推荐。
+
+实现上只给命中元素加 `data-biliclean-hidden` 属性并用 CSS 隐藏，**从不删除页面 DOM 节点**，以免破坏 Vue 的列表更新导致图片、标题错位。规则按元素独立容错，单个规则异常或遇到未知版式时按 fail-open 处理：不隐藏、不持续刷控制台错误。
+
+## 隐私与权限
+
+| 项目 | 说明 |
+| --- | --- |
+| 权限 | `manifest.json` 中只申请 `storage`；没有 `tabs`、`webRequest`、`cookies`、`scripting`、`host_permissions` 或 `<all_urls>` |
+| 注入范围 | 内容脚本只匹配 `bilibili.com` 及其子域名（另含对应的 HTTP 匹配，便于本地夹具测试）；不注入其它网站 |
+| 网络 | 扩展不发起网络请求，不加载远程脚本、字体或图片；js、css、html、图标全部随扩展打包 |
+| 数据 | 不收集、不上传；设置由浏览器存于 `chrome.storage.sync`；清理数量只存在页面内存与当前标签页的工具栏角标中 |
+| 页面改动 | 只添加隐藏/布局用的 `data-biliclean-*` 属性、首页 header 的 CSS 变量和少量本地 CSS；关闭总开关即移除 |
+
+## 范围与已知限制
+
+- **只处理网页版 DOM 广告位**：不拦截网络请求，因此广告资源可能仍被页面请求；不处理视频片内广告、口播或 UP 主商单内容，也不做“低质/不感兴趣/标题党”等语义过滤。
+- **依赖 B 站页面结构**：规则以 2026-12-26 的公开页面结构和脱敏夹具为依据。B 站改版后，不认识的布局会 fail-open（可能漏清，不会乱隐藏），需要按新 DOM 更新规则；登录态、番剧页、动态页等更多广告形态尚未逐一线上验证。
+- **有意保守的范围**：不隐藏直播推荐 `.bili-live-card`；不隐藏搜索页独立的 `.activity-card` 课程活动区；动态页仅处理卡片内带明确广告标记/投放链接的内容，不保证覆盖非卡片形态的带货推广。这些可在后续版本中单独评估。
+- **计数含义**：显示的是“被隐藏的最外层 DOM 目标数量”，不是视觉上的广告位数；懒加载占位、预创建且高度为 0 的广告槽也可能计 1。嵌套广告只计一次。
+- **弹窗提示**：为了保持权限最小化，不申请 `tabs` 或站点权限；无法读取 URL 时，无法区分“非 B 站页面”和“已打开 B 站但内容脚本不可达”，会显示同时涵盖两种情况的刷新提示。
+- **布局补偿**：v1.0.1 修复了隐藏首页推荐轮播后，混合卡片类型的直接子项导致的行内错位，并保留顶部导航高度补偿。仍依赖 `.container.is-version8` 与直接子项的 `margin-top` 结构；窄屏/移动端未适配，站点大改导航或网格后可能需要更新。
+- **浏览器范围**：面向桌面 Chromium 120+，仅实测 Microsoft Edge 159（Chromium）与离线夹具；Firefox、Safari、移动端不在本版支持范围。
+- **站点策略**：不绕过 B 站可能出现的反广告过滤提示、登录限制或地区限制。
+
+更多规则细节与逐项残余风险见 [实现笔记](docs/IMPLEMENTATION.md) 和 [QA 验收报告](docs/QA-REPORT.md)。
+
+## 测试与验收
+
+本版由独立 QA 按 [项目简报](PROJECT_BRIEF.md) 编写并执行黑盒验收。**最终全量结果：71 / 71 项通过（0 失败、0 跳过）**，包括 45 项静态/规则/弹窗/布局夹具/交付物检查和 26 项真实浏览器 E2E；完整环境、命令、证据与缺陷复验记录见 [QA 验收报告](docs/QA-REPORT.md)。
+
+测试覆盖：
+
+- Manifest V3、权限最小化、资源存在性、无远程请求/eval/上报的静态检查；
+- 首页、搜索页、视频页、动态、未知版式、站外页面的脱敏夹具与 jsdom 黑盒断言；
+- 延迟插入、Vue 风格重渲染、`pushState` / `popstate` / `replaceState`、重复注入与开关热更新；
+- 用真实 Edge 以 unpacked 方式加载 `extension/`，验证可见性、布局回流、真实 `chrome.action` 弹窗与持久化；
+- 首页网格布局回归：4 列 / 5 列、1140–1600px 多个宽度、混合直接子项、分段 hydration、开关恢复原布局，以及用 v1.0.0 已知缺陷基线证明断言确实能捕获错位；
+- 把交付 zip 解压到临时目录后再用 Edge 加载，确认发布包可直接使用。
+
+运行测试（Node.js 22+，Windows 默认使用本机 Edge；其它路径用 `BILICLEAN_EDGE` 指定）：
+
+```powershell
+cd tests
+npm install
+npm test                 # unit + e2e 全量，TAP 日志写入 tests/artifacts/
+npm run test:unit        # 仅静态、夹具、jsdom 与交付物检查
+npm run test:e2e         # 仅真实 Edge 浏览器测试
+```
+
+更详细的 harness 说明与失败排查见 [测试说明](tests/README.md)。测试用的真实结构脱敏夹具位于 [tests/fixtures](tests/fixtures/)，截图和 TAP 日志位于 [tests/artifacts](tests/artifacts/)。
+
+## 项目结构
+
+```text
+.
+├─ extension/                 可直接加载的 Manifest V3 扩展（无构建步骤）
+│  ├─ manifest.json
+│  ├─ content/                规则、内容脚本、隐藏/布局 CSS、SPA 导航 hook
+│  ├─ background/             service worker：默认设置与角标
+│  ├─ popup/                  中文弹窗界面
+│  └─ icons/                  16 / 32 / 48 / 128 PNG 图标
+├─ dist/
+│  └─ BiliClean-v1.0.1.zip    发布包（解压后可“加载已解压的扩展程序”）
+├─ tests/                     独立 QA 验收套件、夹具、日志与截图
+├─ docs/
+│  ├─ IMPLEMENTATION.md       规则、消息协议、实现证据与限制
+│  ├─ QA-REPORT.md            验收结果、缺陷记录与残余风险
+│  └─ screenshots/            文档截图
+├─ PROJECT_BRIEF.md           需求、角色边界与验收标准
+├─ README.md
+└─ LICENSE                    MIT
+```
+
+## 开发说明
+
+扩展没有构建步骤。修改 `extension/` 下的源文件后：
+
+1. 在 `chrome://extensions` 点击 BiliClean 卡片上的“重新加载”。
+2. 刷新已经打开的 B 站标签页。
+3. 运行 `cd tests && npm test` 做完整回归；只改规则时也至少运行 `npm run test:unit`。
+4. 发布前重新打包：将 `extension/` 内的内容作为 zip 根目录（确保 `manifest.json` 在根）压缩为 `dist/BiliClean-v1.0.1.zip`；升级版本时同步修改 `manifest.json` 的 `version`、文档与包名。
+
+## 参考与致谢
+
+规则研究参考了以下公开项目的实测与经验；本扩展为独立实现，运行时与这些项目无依赖：
+
+- [Misakadoge/bili-ad-filter](https://cdn.jsdelivr.net/gh/Misakadoge/bili-ad-filter@main/README.md)：隐藏而非删除 DOM、首页与视频页广告标注。
+- [Rev1a/bilibili-ad-blocker](https://cdn.jsdelivr.net/gh/Rev1a/bilibili-ad-blocker@main/README.md)：MV3 结构、首页/搜索/视频页规则。
+- [yukhughkui/bilibili-search-purify](https://cdn.jsdelivr.net/gh/yukhughkui/bilibili-search-purify@main/README.md)：2026-12 搜索页实测，尤其是空文本 `stats--ad`、真实 BV 投放链接与 `/cheese/play/` 课程商品卡。
+- [Greasy Fork：移除 Bilibili 推广广告卡片](https://greasyfork.icu/script.php?key=539675)：不建议直接立即 `remove()` 首页卡片，避免列表错位。
+
+## 许可
+
+[MIT](LICENSE) © 2026 BiliClean contributors
+
+本项目由 AI 全程开发，完整分工、协作过程与核验记录见 [AI 全程开发说明](docs/AI-DEVELOPMENT.md)。

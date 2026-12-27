@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>用 Python 做一张数据可视化表-哔哩哔哩_bilibili</title>
+  <link rel="stylesheet" href="/qa-fixture.css">
+</head>
+<body>
+<div id="app">
+  <header class="video-site-header">
+    <a class="brand-logo" href="/">bilibili</a>
+    <nav class="nav-list">
+      <a href="/">首页</a>
+      <a href="/v/popular/all">热门</a>
+      <a href="/v/living">直播</a>
+    </nav>
+    <input type="search" aria-label="搜索" placeholder="搜索" style="margin-left:auto;width:220px;padding:6px 10px;border:1px solid #d0d3d7;border-radius:6px;">
+  </header>
+
+  <div class="video-page">
+    <div class="left-container">
+      <div class="video-info-container">
+        <h1 class="video-title" id="video-title">用 Python 做一张数据可视化表：普通视频不卖课</h1>
+        <div class="bpx-player-container" id="bilibili-player" data-qa-key="player">
+          <div class="bpx-player-video-wrap"><div class="qa-player-surface">播放器区域（脱敏夹具，不含任何真实视频流）</div></div>
+        </div>
+        <div class="video-info-meta">
+          <span class="video-info-meta__view">播放 10.2 万</span>
+          <span class="video-info-meta__danmaku">弹幕 321</span>
+          <span class="video-info-meta__date">2026-12-20 12:00:00</span>
+        </div>
+        <div class="video-desc" id="video-desc">本视频讲解如何用 Python 做数据可视化，不包含任何商业广告，也没有赞助或推广内容。视频中提到的工具均为个人使用经验分享。</div>
+        <div class="video-toolbar">
+          <button type="button">点赞 4321</button>
+          <button type="button">投币 678</button>
+          <button type="button">收藏 901</button>
+          <button type="button">分享</button>
+        </div>
+      </div>
+
+      <div class="ad-report strip-ad left-banner" data-qa-unit="video-left-banner" data-loc-id="310001">
+        <span class="ad-report__label">广告</span>
+        <div><strong>云笔记工具 · 学习季限时折扣</strong>（视频页左侧横幅广告占位）</div>
+      </div>
+
+      <div id="slide_ad" class="slide-ad-exp" data-qa-unit="video-slide-ad">
+        <div class="slide-gg">
+          <span class="ad-report__label">广告</span>
+          <div><strong>校园招聘季 · 简历诊断服务</strong>（播放页浮层广告位）</div>
+        </div>
+      </div>
+
+      <div class="ad-report ad-floor-exp right-bottom-banner" data-qa-unit="video-floor-ad">
+        <div class="ad-floor-cover">
+          <span class="ad-report__label">广告</span>
+          <div><strong>轻薄本新品首发 · 学生优惠</strong>（视频页底部广告浮层）</div>
+        </div>
+      </div>
+
+      <div class="video-tag-list" id="video-tags">
+        <span>#Python</span> <span>#数据可视化</span> <span>#学习记录</span>
+      </div>
+
+      <div class="comment-container">
+        <h3>评论 42</h3>
+        <div class="comment-item">普通评论：讲得很清楚，收藏了。</div>
+        <div class="comment-item">普通评论：请问背景音乐是什么？</div>
+        <div class="comment-item">普通评论：广告位怎么还在？哦，这里只是讨论广告营销的视频。</div>
+      </div>
+    </div>
+
+    <aside class="right-container">
+      <div class="video-page-special-card-small" data-qa-unit="video-special-card">
+        <div class="promo-cover"></div>
+        <div><strong>专题推广卡 · 脱敏</strong><br>视频页专题卡片（广告槽）</div>
+      </div>
+
+      <div class="video-page-game-card-small" data-qa-unit="video-game-card">
+        <div class="promo-cover"></div>
+        <div><strong>游戏推广卡 · 脱敏</strong><br>新游预约广告位</div>
+      </div>
+
+      <div class="video-card-ad-small" data-qa-unit="video-card-ad">
+        <div class="promo-cover"></div>
+        <div><strong>课程广告卡 · 脱敏</strong><br>视频页广告小卡</div>
+      </div>
+
+      <div class="related-list" id="related-list">
+        <div class="video-page-card-small" id="video-rec-01" data-qa-kind="normal">
+          <a href="https://www.bilibili.com/video/BV1Jx4y1K7Ga?spm_id_from=333.999.0.0&amp;trackid=web_related_0.router-related-1" target="_blank" rel="noopener"><div class="rec-cover"></div></a>
+          <div>
+            <a href="https://www.bilibili.com/video/BV1Jx4y1K7Ga" target="_blank" rel="noopener"><div class="rec-title">【Python】pandas 入门：数据清洗与透视表</div></a>
+            <div class="rec-owner">UP主 · 数据小站</div>
+          </div>
+        </div>
+
+        <div class="video-page-card-small" id="video-rec-02" data-qa-kind="normal">
+          <a href="https://www.bilibili.com/video/BV1Ad411c7Gb?spm_id_from=333.999.0.0&amp;trackid=web_related_1.router-related-1" target="_blank" rel="noopener"><div class="rec-cover"></div></a>
+          <div>
+            <a href="https://www.bilibili.com/video/BV1Ad411c7Gb" target="_blank" rel="noopener"><div class="rec-title">广告导演的日常：一天拍完 3 条短片</div></a>
+            <div class="rec-owner">UP主 · 片场日记</div>
+          </div>
+        </div>
+
+        <div class="video-page-card-small" id="video-rec-03" data-qa-kind="normal">
+          <a href="https://www.bilibili.com/cheese/play/ss7777" target="_blank" rel="noopener"><div class="rec-cover"></div></a>
+          <div>
+            <a href="https://www.bilibili.com/cheese/play/ss7777" target="_blank" rel="noopener"><div class="rec-title">数据分析师训练营 · 公开课（普通推荐中的课程链接）</div></a>
+            <div class="rec-owner">UP主 · 数据研习社</div>
+          </div>
+        </div>
+
+        <div class="video-page-card-small" id="video-rec-04" data-qa-kind="normal">
+          <a href="https://www.bilibili.com/video/BV1Wy4y1s7Gh?spm_id_from=333.999.0.0&amp;trackid=web_related_3.router-related-1" target="_blank" rel="noopener"><div class="rec-cover"></div></a>
+          <div>
+            <a href="https://www.bilibili.com/video/BV1Wy4y1s7Gh" target="_blank" rel="noopener"><div class="rec-title">城市夜晚漫步 4K：放松一下</div></a>
+            <div class="rec-owner">UP主 · 夜行记录</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+</body>
+</html>

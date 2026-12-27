@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态首页-哔哩哔哩</title>
+  <link rel="stylesheet" href="/qa-fixture.css">
+</head>
+<body>
+<div id="app" class="dyn-page">
+  <header class="dyn-topbar" style="display:flex; align-items:center; gap:18px; height:54px; border-bottom:1px solid #e3e5e7;">
+    <a class="brand-logo" href="/" style="color:#fb7299;font-weight:800;font-size:20px;">bilibili</a>
+    <nav class="nav-list"><a href="/">首页</a><a href="/v/dynamic">动态</a><a href="/v/living">直播</a></nav>
+  </header>
+  <div class="dyn-selector-note">动态（脱敏夹具）· <span class="bili-dyn-topic">#学习记录#</span></div>
+
+  <div class="bili-dyn-list" id="dyn-list">
+    <div class="bili-dyn-list__items">
+
+      <div class="bili-dyn-item" id="dyn-normal-1" data-qa-unit="dyn-normal-1" data-qa-kind="normal">
+        <div class="bili-dyn-item__header"><div class="bili-dyn-item__avatar"></div><span>学习记录站</span></div>
+        <div class="bili-dyn-item__text">今天整理了 Python 数据可视化的课堂笔记，分享给同样在学的朋友。</div>
+        <div class="bili-dyn-item__card">
+          <div class="bili-video-card">
+            <div class="bili-video-card__wrap">
+              <a class="bili-video-card__image--wrap" href="https://www.bilibili.com/video/BV1Dy4y1d7Da?spm_id_from=333.1365.list.card_archive.click&amp;trackid=web_pegasus_0.router-web-pegasus-1" target="_blank" rel="noopener">
+                <div class="bili-video-card__image"><div class="qa-thumb"><span class="qa-thumb-label">动态内嵌普通视频</span></div></div>
+              </a>
+              <div class="bili-video-card__info">
+                <a href="https://www.bilibili.com/video/BV1Dy4y1d7Da" target="_blank" rel="noopener"><h3 class="bili-video-card__info--tit">Python 数据可视化第一课：折线图与柱状图</h3></a>
+                <div class="bili-video-card__info--owner"><span>UP主 · 学习记录站</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bili-dyn-item__actions"><span>转发 12</span><span>评论 34</span><span>点赞 567</span></div>
+      </div>
+
+      <div class="bili-dyn-item" id="dyn-normal-text" data-qa-unit="dyn-normal-text" data-qa-kind="normal">
+        <div class="bili-dyn-item__header"><div class="bili-dyn-item__avatar"></div><span>广告研究所</span></div>
+        <div class="bili-dyn-item__text">周末读完一本讲广告史的书，顺便整理了几条推广文案的写作笔记，赞助合作的部分也做了摘录。</div>
+        <div class="bili-dyn-item__actions"><span>转发 1</span><span>评论 2</span><span>点赞 30</span></div>
+      </div>
+
+      <div class="bili-dyn-item" id="dyn-ad-marked" data-qa-unit="dyn-ad-marked" data-qa-kind="ad">
+        <div class="bili-dyn-item__header"><div class="bili-dyn-item__avatar"></div><span>课程推荐号</span></div>
+        <div class="bili-dyn-item__text">发现一门不错的英语口语课程，分享给有需要的朋友。</div>
+        <div class="bili-dyn-item__card">
+          <div class="bili-video-card">
+            <div class="bili-video-card__wrap">
+              <a class="bili-video-card__image--wrap" href="https://www.bilibili.com/video/BV1Ad411c7Dc?spm_id_from=333.1365.list.card_archive.click&amp;trackid=web_pegasus_1.router-web-pegasus-1&amp;creative_id=880099&amp;caid=880099" target="_blank" rel="noopener">
+                <div class="bili-video-card__image"><div class="qa-thumb"><span class="qa-thumb-label">动态内嵌广告卡</span></div></div>
+              </a>
+              <div class="bili-video-card__info">
+                <a href="https://www.bilibili.com/video/BV1Ad411c7Dc" target="_blank" rel="noopener"><h3 class="bili-video-card__info--tit">英语口语体验课：七天突破开口难</h3></a>
+                <div class="bili-video-card__info--owner"><span>UP主 · 口语体验课官方</span></div>
+                <div class="bili-video-card__stats">
+                  <span class="bili-video-card__stats--view">播放 1.8 万</span>
+                  <span class="bili-video-card__stats--ad"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3h10v10H3z" fill="currentColor"></path></svg></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bili-dyn-item__actions"><span>转发 0</span><span>评论 0</span><span>点赞 5</span></div>
+      </div>
+
+      <div class="bili-dyn-item" id="dyn-normal-2" data-qa-unit="dyn-normal-2" data-qa-kind="normal">
+        <div class="bili-dyn-item__header"><div class="bili-dyn-item__avatar"></div><span>咖啡因实验室</span></div>
+        <div class="bili-dyn-item__text">今天试了一支新豆子，柑橘风味很明显，适合下午慢慢喝。</div>
+        <div class="bili-dyn-item__actions"><span>转发 3</span><span>评论 8</span><span>点赞 91</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

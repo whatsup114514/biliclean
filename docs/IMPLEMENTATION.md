@@ -1,0 +1,257 @@
+# BiliClean · 哔哩净化 — 实现笔记（v1.0.1）
+
+日期：2026-12-26（v1.0.1 布局修复同日）  
+实现目录：`extension/`（唯一可加载目录）  
+本文件由 builder 维护，记录实现接口、判定规则、验证证据与已知限制。面向用户的安装/使用说明见根目录 `README.md`（由 lead 整合）。
+
+> **v1.0.1 变更摘要**：修复隐藏首页轮播后、grid 直接子项类型混合时（`.feed-card` / `.bili-feed-card` / `.bili-video-card` / `.load-more-anchor`）同排卡片顶边错位 22/40px 的问题。补偿 CSS 从只作用于 `> .feed-card` 改为作用于 `.container.is-version8[data-biliclean-feed-fixed] > *`；`data-biliclean-feed-fixed` 只由当前仍被隐藏的 `.recommended-swipe` 驱动，不再依赖容器里必须还有 `.feed-card`。其余接口、消息、默认设置、权限均不变；版本号同步为 1.0.1（manifest、rules、popup、README、本文件）。
+
+## 1. 交付文件
+
+| 文件 | 作用 |
+| --- | --- |
+| `extension/manifest.json` | MV3 清单；`version: 1.0.1`；`permissions: ["storage"]`；无 `host_permissions` / `tabs` / `webRequest` / cookies |
+| `extension/content/rules.js` | 纯规则层：设置归一化、候选收集、嵌套消解、计数（无副作用，暴露 `globalThis.BiliCleanRules`） |
+| `extension/content/content.js` | 内容脚本运行时：读取设置、写隐藏属性、观察 DOM/SPA、计数与消息 |
+| `extension/content/content.css` | 隐藏规则与首页布局补偿（只由数据属性驱动） |
+| `extension/content/page-hook.js` | MAIN world 的极小导航钩子：监听 `history.pushState/replaceState` 并派发 `biliclean:locationchange` DOM 事件；不访问 `chrome.*` |
+| `extension/background/service-worker.js` | 首次安装写入默认 settings；通过 `sender.tab.id` 维护每标签页角标；`tabs.onUpdated` 清/刷角标 |
+| `extension/popup/popup.html` | 340px 中文 popup 结构、稳定 `data-testid`、ARIA、inline SVG 图标 |
+| `extension/popup/popup.css` | 亮/暗色（`prefers-color-scheme`）、开关样式、可见焦点、forced-colors / reduced-motion |
+| `extension/popup/popup.js` | popup 控制逻辑：设置读写、活动页状态、热更新、降级提示 |
+| `extension/icons/icon16.png`, `icon32.png`, `icon48.png`, `icon128.png` | Pillow 本地绘制的漏斗+星光图标；全部为 PNG，manifest 引用均存在 |
+| `extension/README.md` | 给开发者的短实现说明 |
+
+没有构建步骤，全部是随扩展打包的纯 JS/CSS/HTML/PNG；没有远程脚本、远程字体、图片、eval、`new Function` 或遥测请求。
+
+## 2. 权限与匹配范围
+
+- `manifest.permissions` 只有 `["storage"]`；没有声明 `host_permissions`、`tabs`、`webRequest`、`cookies`、`scripting`。
+- `content_scripts` 的 `matches`：`https://*.bilibili.com/*`、`https://bilibili.com/*` 以及对应的 `http://` 两条。真实 B 站为 HTTPS；HTTP 两条仅用于让 host-resolver + 本地 HTTP fixture 也能加载内容脚本，仍严格限定在 Bilibili 域名。未使用 `<all_urls>`。
+- 两条 `content_scripts` 都 `run_at: document_start`、`all_frames: false`：一条 isolated 世界先 `rules.js` 后 `content.js` 并带 `content.css`；一条 `world: "MAIN"` 只带 `page-hook.js`。
+- `minimum_chrome_version: 120`（MV3 service worker、promise/回调混合兼容可用；`world: "MAIN"` 为 Chrome 111+）。
+- 扩展不发起任何网络请求。`chrome.storage.sync` 由浏览器自身决定是否同步，扩展不接触同步后端。
+
+## 3. 设置模型
+
+- 存储：`chrome.storage.sync`，键名 `settings`，值必须是布尔对象。默认值（`rules.js` / `popup.js` / `service-worker.js` 三处保持一致）：
+
+```json
+{
+  "enabled": true,
+  "promoVideos": true,
+  "banners": true,
+  "pageAds": true,
+  "courseCards": true
+}
+```
+
+- 读取与归一化：缺失、非布尔、部分字段都用默认值补齐（`normalizeSettings`）。未知键被忽略。
+- 首次安装：service worker 的 `onInstalled` 检查 `settings`，缺失时写入默认值；已有的部分/非法值会被归一化写回。
+- popup 保存：每次切换写回完整 `settings` 对象；写入串行排队，失败时页脚短暂显示“设置保存失败，请稍后再试”。
+- 内容脚本在初始化时读一次 setting；之后只依赖 `chrome.storage.onChanged`（`areaName === 'sync'` 且 `changes.settings`）热更新，另有 popup 主动发的 `BILICLEAN_APPLY_SETTINGS` 作为第二条实时路径。两条路径都是幂等的全量重扫。
+- 关闭总开关后：所有 `data-biliclean-hidden` 与布局提示属性被移除，计数归零并广播 `count: 0`；四个分类的已保存值保持不变。打开后立即重新扫描。
+
+## 4. 消息协议
+
+### 4.1 popup → content（`chrome.tabs.sendMessage`）
+
+| 消息 | 响应 | 说明 |
+| --- | --- | --- |
+| `{ "type": "BILICLEAN_GET_STATUS" }` | `{ ok: true, status: { supported: true, enabled: boolean, counts: { total: number, byCategory: { promoVideos, banners, pageAds, courseCards } } } }` | 处理前会同步重扫一次当前 DOM，所以 DOM 变化后立即查询也能拿到最新结果；字段与 brief 完全一致，无多余字段 |
+| `{ "type": "BILICLEAN_APPLY_SETTINGS", "settings": { ... } }` | `{ ok: true, status: <同上> }` | popup 保存 settings 后主动推送；content 归一化后立即应用并重扫（不写 storage） |
+| `{ "type": "BILICLEAN_REFRESH" }` | `{ ok: true, status: <同上> }` | 可选的手动重扫接口，popup 默认不用 |
+
+内容脚本对不认识的 `message.type` 不响应，异常时 `sendResponse({ ok: false })`。没有 `GET_STATUS` 的页面（非 B 站 / 受限页 / 尚未刷新）会由 `chrome.tabs.sendMessage` 的回调 `runtime.lastError` 体现为不可达，popup 捕获处理，不会抛未处理异常。
+
+### 4.2 content → runtime（`chrome.runtime.sendMessage`）
+
+- 计数变化时发送 `{ "type": "BILICLEAN_COUNT", "count": <number> }`（只带 brief 约定的两个字段）。
+- 触发条件：`total/byCategory` 签名改变，且旧 total > 0 或新 total > 0（不发送初始的 0，避免噪声；从 0 → 正数、正数 → 0、正数内部变化都会发）。
+- service worker 用 `sender.tab.id` 更新该 tab 的角标并 `sendResponse({ ok: true })`；没有 tab 的消息不处理。
+- 同一时刻只有 service worker 与（若打开的）popup 监听；popup 收到同一 tab 的 `BILICLEAN_COUNT` 后防抖重取 `GET_STATUS`。
+
+### 4.3 DOM 标记（稳定属性）
+
+- `[data-biliclean-hidden="<category>"]`：当前被隐藏的根目标。CSS：`display: none !important`。只由 content.js 添加/移除，**从不 remove DOM 节点**。`category` 为 `promoVideos` / `banners` / `pageAds` / `courseCards` 之一。
+- 布局提示（不加在 `[data-biliclean-hidden]` 上，不计入数量）：
+  - `.bili-header[data-biliclean-banner-collapsed]`：隐藏了 `.bili-header__banner` 且 header 内存在 `.bili-header__bar` 时添加；同时把主导航高度写到内联 CSS 变量 `--biliclean-header-offset`（实测 64px）。
+  - `.container.is-version8[data-biliclean-feed-fixed]`：隐藏了 `.recommended-swipe` 的首页 feed 容器时添加。
+- 调试接口（isolated world 内，页面 MAIN world 看不到）：`window.__biliCleanContentBooted === true`（重复注入 guard）、`window.__biliClean` 提供 `version / getStatus / getSettings / getLastScanReason / rescan`。`rules.js` 暴露 `window.BiliCleanRules`（规则函数、选择器、默认设置）。
+
+## 5. 判定规则（按分类）
+
+候选最终只隐藏一个“根目标”。普通视频是否保留**只看明确广告信号**，不看标题、UP 主、简介，也不看单独出现的 `trackid` / `spmid` / `data-loc-id` / `caid`。
+
+### 5.1 `promoVideos`（推广视频，默认开）
+
+满足任一明确信号即视为推广视频卡（`rules.js`）：
+
+1. 卡片内有广告徽标/明确广告文案：
+   - `.bili-video-card__stats--ad`（当前搜索页实测为 `.bili-video-card__stats--ad`，可能空文本或“广告”）
+   - `.bili-video-card__info--ad`
+   - `.bili-video-card__info--creative-ad` / `svg.bili-video-card__info--creative-ad`
+   - `.bili-video-card__stats--text` 的完整去空白文本**恰好等于** `广告` / `赞助` / `推广`（当前首页普通卡的 stats--text 是播放量/点赞数字，不会命中）
+2. 卡片自身范围内的 `<a href>` 指向 `cm.bilibili.com`，或 URL 查询参数含 `creative_id`。仅对卡片形态容器（`.bili-video-card`、`.video-page-card-small`、`.bili-dyn-card-video`、`.bili-dyn-card-ogv`、`.video-card` 等）做这类链接扫描；卡片外的普通链接不处理。
+3. 不使用：`bili-video-card__info--rcmd-label`（当前实测是“3千点赞”高亮，不是广告）、标题/UP 主/正文关键词、无 BV 号、`trackid`、`spmid`、`data-loc-id`、单独 `caid`。
+
+**隐藏目标（卡片 → 根元素）**：
+- 搜索网格：`.video-list.row > *`（当前为 `div.col_3.col_xs_1_5.col_md_2.col_xl_1_7.mb_x40`）；在搜索上下文中找不到该 grid 时，向上最多 5 层找 `col_*` 且只含 1 个 `.bili-video-card` 的 grid 单元。
+- 首页信息流：`.feed-card`（包含 `.bili-feed-card > .bili-video-card`）；懒加载时若无 `.feed-card` 则 `.bili-feed-card`。
+- 动态列表：`.bili-dyn-list__item`（若存在）；否则卡片自身。
+- 其他：卡片自身（如 `.video-page-card-small`、`.video-card` 等）。
+- 实测结果：当前搜索页 3 个广告卡的 `stats--ad` 与真实 BV 链接（带 `creative_id`）都被识别，且隐藏的确实是父级 `col_3...` 而不是整行；首页普通卡的 `stats--text` 数字未被当作广告。
+
+### 5.2 `banners`（首页横幅，默认开）
+
+- 只有在**首页上下文**下才启用本分类：
+  - URL host 为 `www.bilibili.com` / `bilibili.com` 且 pathname 为 `/`、`/index.html`、`/index.shtml`；或
+  - DOM 里有首页特征 `.recommended-swipe`、`.recommended-container_floor-aside`、`.feed2`、`.bili-feed4-layout`、`.bili-header--large .bili-header__channel`（用于 `fixture.html` 之类非根路径的本地首页夹具）。
+- 候选（均要求首页上下文）：
+  - `.bili-header__banner`（仅此广告横幅层，不隐藏 `.bili-header` / `.bili-header__bar` / `.bili-header__channel`）
+  - `.recommended-swipe`
+  - `.floor-single-card`
+  - `.vui_carousel`、`.carousel-area`：**通用 VUI 类名**，只在其祖先落在 `.bili-header` / `.bili-header__banner` / `.recommended-swipe` / `.feed2` / `.bili-feed4` / `.bili-feed4-layout` / `.container.is-version8` / `.recommended-container_floor-aside` 时才纳入。
+- 不处理 `.bili-live-card`（直播推荐）与首页普通视频卡；`.bili-live-card` 可能在 feed 中保留。
+- **布局补偿**（已用真实首页 1440/1280/1100/900 宽与 Edge E2E 验证）：
+  - 隐藏 `.bili-header__banner` 后，header 的绝对定位 `.bili-header__bar`（64px）会与 `.bili-header__channel` 重叠。content.js 给 header 加 `data-biliclean-banner-collapsed`，CSS 用 `padding-top: var(--biliclean-header-offset, 64px) !important` 下移 channel；实测 header 高度 265 → 174（1440 宽）、feed 顶边 265 → 174，导航不重叠。
+  - 白色导航文字原本压在横幅图上，横幅消失后需要深色底：仅当 header 没有 Bilibili 自己的 `.bili-header--slide-down` 时，给顶栏加深蓝紫渐变；滚动后 Bilibili 自己切为白底深色字的固定栏，选择器 `:not(.bili-header--slide-down)` 自动让位（实测顶部导航文字可见，滚动后仍可读）。
+  - 隐藏 `.recommended-swipe` 后，feed 网格重排，Bilibili 自带的 `.recommended-container_floor-aside .container > *:nth-of-type(n+6) { margin-top: 40px }` / `n+13 { margin-top: 22px }` 仍作用于网格直接子项。**关键：直接子项类型会随渲染阶段/刷新变化**——初始快照常是清一色 `.feed-card`，随后会混入 `.bili-feed-card`、`.bili-video-card`、`.load-more-anchor` 等。v1.0.0 只把 `> .feed-card` 的 `margin-top` 归零，其它类型仍带 22/40px，于是同排卡片顶边错位（v1.0.1 复现：1280px 时第二排 top 412 的 `.feed-card` 与 top 434 的 `.bili-video-card` 差 22px；1140–1399 用户场景同排左右差约 40px）。
+  - **v1.0.1 修复**：给隐藏 `.recommended-swipe` 所在的 `.container.is-version8` 加 `data-biliclean-feed-fixed`（不再要求容器内还有 `.feed-card`），CSS 对所有直接子项统一归零：`.container.is-version8[data-biliclean-feed-fixed] > * { margin-top: 0 !important }`。这样任何列数/宽度、任何直接子项类型组合下，同一网格行顶边一致、行间距统一为 grid 的 20px。`banners` 关闭或总开关关闭时，属性被移除、不匹配该 CSS，页面恢复 B 站原布局；没有其它页面/容器命中该属性选择器。
+- 真实首页一次未登录 E2E：总 11（banners 9 + pageAds 2；floor-single-card 懒加载数量随时间会变）。关闭 `banners` 后这些元素全部恢复、header 补偿属性移除。
+
+### 5.3 `pageAds`（站内广告位 / 播放页广告，默认开）
+
+- 选择器（任一命中；同一个元素被多个选择器命中只算一次）：
+  `.ad-report`, `.strip-ad`, `.left-banner`, `.right-bottom-banner`, `.ad-floor-exp`, `.ad-floor-cover`, `#slide_ad`, `.slide-ad-exp`, `.slide-gg`, `.video-card-ad-small`, `.video-page-special-card-small`, `.video-page-game-card-small`，以及本次真实首页实测新增的 `.palette-button-adcard`（右下角浮动广告卡，带 `pop-ad` / `ad-img` 的明确广告容器）。
+- 隐藏的是元素自身（广告槽整个容器），不隐藏其父级推荐栏。当前视频页 E2E 隐藏到：`.ad-report.strip-ad.left-banner`、`#slide_ad.slide-ad-exp`、`.video-page-special-card-small`、`.ad-report.ad-floor-exp.right-bottom-banner`，共 4 个、与弹窗状态一致；推荐列表与播放器不受影响。`#slide_ad` 在无填充时高度本身为 0，仍作为已识别广告槽计数。
+- 不使用 `.video-page-card-small`（普通推荐卡）作为广告判据；只有它带 `creative_id`/cm 链接时才由 `promoVideos` 的投放链接规则处理。
+
+### 5.4 `courseCards`（搜索课程推广，默认开）
+
+- 仅当处于搜索上下文时启用：host 为 `search.bilibili.com`，或 `www.bilibili.com` 的 `/search...` 路径，或 DOM 中存在 `.search-page` / `.search-all-list` / `.search-page-wrapper` / `.search-content`（用于本地夹具）。
+- 判据：`.bili-video-card` 内任意 `<a href>` 解析后的 Bilibili 域 URL pathname 以 `/cheese/play/` 开头；隐藏其所在网格单元（同上 `findHideTarget` 是 `col_*` 一格），不隐藏整行。
+- 独立 `.activity-card`（含 cheese/play 的课程推荐活动区）**不隐藏**：它不属于视频卡片形态的搜索结果，处理它容易误伤运营/课程内容与范围扩大；在笔记和限制中明确记录。
+- 实测当前搜索页：3 个带广告徽标的推广卡 + 4 个 cheese 课程卡；`promoVideos=3, courseCards=4, total=7`（一次运行观察，实时广告会变）。普通视频卡保留（观察视口内 visibleCards 35/42）。
+
+### 5.5 嵌套与重复计数消解
+
+- 候选以元素为键去重；同一元素被多分类/多选择器/多徽标命中只保留一个候选。
+- `resolveCandidates` 按 DOM 深度升序（外层优先）扫描：如果候选元素的祖先已是选中目标，则丢弃该候选。即：**每个被隐藏的根目标只计一次**；被外层覆盖的嵌套广告容器（例如 `.ad-report.ad-floor-exp.right-bottom-banner` 同时命中 4 个选择器、或父 `.ad-report` 里还有 `.ad-report`）不重复计数。
+- 同一元素同时候选多个分类时，按 `banners > pageAds > promoVideos > courseCards` 取一个分类（例如广告徽标 + cheese 链接的混合卡：两个分类都开时计 `promoVideos`）。
+- 分类被关闭后，仍开启的分类会重新获得原本被它覆盖的候选（同一混合卡若 `promoVideos` 关闭、`courseCards` 开，则计 `courseCards`）。这是有意行为：用户关掉一个类别，不应让它仍命中另一类别的广告漏出来。`total = Σ byCategory` 恒成立。
+- 总数与分类数只基于本次成功隐藏的根目标；不包含布局补偿属性；不计重复。`setCounts` 只发送 count，popup 自己通过 `GET_STATUS` 取分类细分。
+
+## 6. 生命周期 / DOM 观察 / SPA
+
+- 初始化：`document_start` 立即注册消息/存储监听、DOM 观察、URL 监听；`chrome.storage.sync.get('settings')` 回调/ Promise 完成后首次全量扫描（等待设置避免关闭状态的用户看到闪烁）。设置读取失败时按默认值运行。
+- 变更触发（合并为最多每 100ms 一次的重扫，`scanTimer` 不重置，防抖不饿死）：
+  - `MutationObserver(document, { childList, subtree, characterData, attributes, attributeFilter: ['class','href'] })`。childList 一律安排重扫；characterData 只在 `.bili-video-card` 内时；class/href 属性只在目标位于卡片/首页广告相关容器，或其 class 名包含相关关键词时。自己的 `data-biliclean-*` 属性不在 filter 中，不会自激。
+  - `DOMContentLoaded`、`load`、`pageshow`、`visibilitychange`（变为可见）、`resize`（更新 header 高度）都会安排重扫。
+  - 设置：`storage.onChanged` 与 `BILICLEAN_APPLY_SETTINGS` 同步重扫。
+  - 消息 `GET_STATUS` 请求也会先同步重扫。
+- SPA 导航：
+  - MAIN world `page-hook.js` hook `history.pushState/replaceState`，派发 `biliclean:locationchange`；content 监听它及 `popstate`、`hashchange`，并有一个 400ms 的 URL 比较轮询兜底（不是唯一机制）。
+  - 在 isolated world 也包一层 `history.pushState/replaceState`（对 Chrome 页面通常不生效，但 jsdom 等单 world 环境与测试可直接捕获）。
+  - 检测到 `location.href` 变化：清空当前隐藏属性与布局提示、计数归零（旧页面 total>0 时广播 0）、`scheduleScan(0)` 重扫新 DOM；Vue 后续替换/重建 DOM 由 observer 再次触发。新页面广告重新计数。
+- Vue/框架重渲染替换节点：`data-biliclean-hidden` 随旧节点消失，新节点在下一次扫描被识别；若新增/替换未触发过滤条件，childList 会兜底。
+- 重复注入保护：`window.__biliCleanContentBooted` 单例；重复执行 `content.js` 直接 return，不重复加 listener/observer/计时器、不双计。`page-hook.js` 有 `window.__biliCleanPageHookInstalled` 单例。
+- 失败策略：异常只吞掉（不持续刷 console）；`scanNow` 顶层 catch 会移除所有隐藏属性并按 0 计数，保证 fail-open；规则按选择器分组各自 safe query，一个 selector 失败不影响其它规则。`collectCandidates` 若抛错则本次按空处理（恢复全部隐藏）。
+- 只读页面 DOM / 属性：从不 `.remove()` 页面节点，不修改页面数据/网络/播放器；仅添加 data-* 属性与 header 的内联 `--biliclean-header-offset` 变量（disable 时移除）。
+
+## 7. Popup 接口与状态
+
+- 文件：`extension/popup/popup.html`（可直接作为 `chrome-extension://<id>/popup/popup.html` 打开），无内联脚本（CSP 友好），脚本 `popup.js` 在末尾。
+- 稳定 `data-testid`（与 brief 一致）：
+  - 开关（原生 `<input type="checkbox" role="switch">`，可直接 `.checked` / `.click()` / 键盘 Space）：`master-switch`、`switch-promoVideos`、`switch-banners`、`switch-pageAds`、`switch-courseCards`
+  - 状态：`status-text`（`role="status" aria-live="polite" aria-atomic="true"`）
+  - 计数（`textContent` 为纯数字字符串）：`stat-total`、`stat-promoVideos`、`stat-banners`、`stat-pageAds`、`stat-courseCards`
+- 每个开关都通过 `aria-labelledby` 关联可见中文标签、`aria-describedby` 关联说明；`<label for>` 可点击；`:focus-visible` 3px 焦点圈；`:focus:not(:focus-visible)` 不显示多余轮廓。`prefers-color-scheme: dark` 整套 CSS 变量切换；`prefers-reduced-motion` 关闭过渡；`forced-colors` 有回退描边。
+- 页面状态文案（`status-text` 完整 textContent）：
+  - 哔哩页、content 可达、enabled、total>0：`已清理 N 处推广`
+  - 哔哩页、可达、enabled、total=0：`当前页面很干净`
+  - 哔哩页、可达、enabled=false：`已暂停清理，页面恢复原样`；`stat-*` 全为 0
+  - 非哔哩页（`tabs.query` 能拿到 URL 且明确非 B 站；或 tab.id 不存在）：`打开哔哩哔哩网页后生效`
+  - content 不可达且 tab.url 未知（真实 Chrome 只申请 storage 时的常见情况）：`打开哔哩哔哩网页后生效；若已打开 B 站页面，请刷新后重试`（同时给出非 B 站与“已打开但需刷新”两种提示）
+  - content 不可达且 tab.url 明确是 B 站：`暂时无法连接此页面，请刷新后重试`
+  - 初始读取中：`正在读取当前页面…`
+  - 其他 `#page-kind` 小标签：`哔哩哔哩` / `未在哔哩哔哩` / `尚未连接` / `读取中`
+- 只有 `pageState === 'ready'` 时显示总数块与分类 `dl#stats-list`；其他模式两者 `hidden`，但 `stat-*` 的 textContent 仍重置为 `0`（便于测试读取）。master off 时显示统计（全 0）。
+- 非 B 站/不可达时设置仍可操作并写入 storage；不影响其它页面。四个分类开关在 master off 时仍可切换（不禁用）。
+- popup 初始化：读 settings → `tabs.query({active,currentWindow})`（无需 tabs 权限）→ 对有 tab 的情况 `tabs.sendMessage(GET_STATUS)`；`tab.url` 不可见时不靠它判断，直接以消息是否成功区分 ready/unreachable。监听 `chrome.runtime.onMessage` 的 `BILICLEAN_COUNT`（sender.tab.id 匹配当前 tab 时防抖重取状态）与 `storage.onChanged`。
+- 所有 chrome API 调用做了 callback + Promise 双兼容封装（`callChrome`），并读 `runtime.lastError` 防未检查错误；所有异常被捕获显示状态，不崩溃、不打印未处理 Promise。
+- popup 不调用 `chrome.action.openPopup`；由 manifest `action.default_popup` 打开。
+
+## 8. Service worker / 角标
+
+- `onInstalled`：读取 `settings`，不存在则写入默认值；存在但部分/非法则归一化写回。
+- `onMessage`：仅处理 `BILICLEAN_COUNT`；取 `sender.tab.id`（不读 URL/title）；设角标文本：`0` → 空字符串，`1..999` → 数字，`>999` → `999+`；正数时设蓝色 `#2f7cf6` 背景；`sendResponse({ok:true})`。
+- `tabs.onUpdated`（`tabs` 权限无需申请，只读非敏感的 `changeInfo.status`）：
+  - `loading` → 清该 tab 角标（导航去非 B 站页不会残留旧数字）；
+  - `complete` → 通过 `chrome.tabs.sendMessage(tabId, GET_STATUS)` 再对一次账并 `setBadge`。这个兜底是因为实测 Bilibili 搜索页一次导航会出现多次 `loading`，最后一次 `loading` 可能在 content 初始计数之后才到并清掉刚设的角标；`complete` 复核后角标恢复与当前 total 一致（修复后 E2E badge 7 = total 7）。
+- 角标只反映该 tab 当前 total；关总开关时 content 广播 0，worker 清空。不持久化到 storage，不跨 tab 聚合。
+
+## 9. 自测记录（builder，2026-12-26）
+
+环境：Windows，Node v22.17.1；自测脚本放在 `%TEMP%\biliclean-research`（未写入 `tests/`，该目录由 QA 所有）；jsdom；Microsoft Edge 159.0.4402.78 以 unpacked 方式加载 `extension/`。
+
+| 检查 | 结果/证据 |
+| --- | --- |
+| `node --check`（rules.js / content.js / page-hook.js / service-worker.js / popup.js） | 全部通过（exit 0） |
+| manifest JSON 解析（Node `JSON.parse`；Windows PowerShell 5 的 `Get-Content` 默认编码读 UTF-8 中文会显示乱码，不是清单错误） | 通过：MV3、v1.0.0（v1.0.1 版本号已同步，见 §9.1）、permissions `["storage"]`、无 host_permissions |
+| manifest 全部引用/图标存在；扫描远程脚本/fetch/XHR/eval/WebSocket | 14 个引用 0 缺失；无远程代码/网络请求模式 |
+| jsdom 内容脚本自测（真实 `rules.js`+`content.js`，CSS 注入） | 66 条断言通过：搜索页 8 处（含混合广告+课程卡只按优先级计一次、嵌套/多徽标不重复、标题含广告/单独 trackid/spmid/caid 不误伤、`.activity-card` 不隐藏、卡片外 creative_id 链接不触发）；首页 7 处（banner/swipe/floor + 4 promo；header/channel/normal/live 保留；布局属性）；视频页 13 处（12 个 pageAds 多选择器同元素/嵌套 → 1 个根计 1；creative_id 推荐卡 promo 1）；热更新逐分类/总开关恢复与重新隐藏；延迟插入 260ms 内隐藏并计数；移除归 0；class 变为 `bili-video-card__stats--ad` 后识别；`pushState` + DOM 重建后新页 pageAds=1 再归 0；重复 eval content.js 不增加监听器 |
+| jsdom popup 自测（真实 popup.html + popup.js） | 65 条断言通过：`data-testid`/label/aria 完整性；ready 计数渲染；分类切换写 storage + 发 APPLY_SETTINGS + 状态刷新；master off 显示已暂停且全计数 0、开关不 disabled；clean 文案；未知 URL 不可达同时含“打开哔哩哔哩网页后生效”和“刷新”；known 非 B 站精确文案且不 sendMessage；known B 站不可达文案；部分 settings 归一化；storage.onChanged 更新复选框并刷新状态 |
+| 首页 banner 范围自测 | 搜索页/视频页的通用 `.vui_carousel/.carousel-area` 不隐藏；首页 root URL 下上下文外的 `.vui_carousel` 不隐藏；首页 header banner 隐藏；非首页即使有 `.bili-header--large` 但无 channel 不隐藏；非根路径但含真实首页标记的首页 fixture 可隐藏 |
+| Edge unpacked 真浏览器 E2E（headless=new persistent context，`--load-extension=extension`；live 网络页面 + 真实 service worker / content / extension popup 页面；v1.0.0 基线） | 加载成功；SW URL `chrome-extension://kihlginfemmhfbkcanmfdhcpncflkibk/background/service-worker.js`；`chrome.runtime.getManifest()` 1.0.0（基线）、permissions 只有 storage；安装后 storage 写入默认 settings（5 个键：enabled、promoVideos、banners、pageAds、courseCards） |
+
+Edge E2E 实测观察（未登录、实时页面会变，仅作一次运行证据）：
+
+- 首页 `https://www.bilibili.com/`（1280×800）：`GET_STATUS` total 11 = banners 9 + pageAds 2；`[data-biliclean-hidden]` 节点数 11 与 total 相等；banner/recommended-swipe/多张懒加载 floor-single-card/2 个 palette-button-adcard 被隐藏；header、bar、channel 均未隐藏；header 计算 padding-top 64px、header 高度 164、feed 顶边 164、导航文字白色在深色补偿条上可读；滚动后页面自己的 `.bili-header--slide-down` 样式接管。角标 `11`。
+- 通过 service worker `chrome.storage.sync.set` 把 enabled 设 false：500ms 内页面 `[data-biliclean-hidden]` 为 0、状态 enabled false、counts 全 0、badge 空；再设 true：hidden 恢复 11、total 11、badge 11。
+- 搜索 `https://search.bilibili.com/all?keyword=python`：total 7 = promoVideos 3 + courseCards 4；7 个 `[data-biliclean-hidden]` 全部是 `.video-list.row` 的直接子单元 `col_3...`，parentCls 均为 `video-list row`；42 张 `.bili-video-card` 中 35 张保持可见（含所有普通视频）；grid 行本身未被隐藏。badge 7 = total 7（service worker `complete` 对账修复后复测通过）。
+- 视频页 `https://www.bilibili.com/video/BV1rpWjevEip/`（实时广告填充会变，以下为观察到的组合）：前几轮观察到 4 个 pageAds（多一个 `.ad-report.strip-ad.left-banner`），最终一轮为 3 个 = `.slide-ad-exp`（`#slide_ad`）＋`.video-page-special-card-small`＋`.ad-report.ad-floor-exp.right-bottom-banner`；hidden 节点数=total=3、badge=3；`#slide_ad` computed display none；普通推荐卡未误伤。
+- 直接打开 `chrome-extension://<id>/popup/popup.html`（340px 视口；`.app` 实测高度 480px，小于 Chrome popup 600px 高度上限）：11 个 testid 齐全；5 个开关 role=switch、checked 初始 true、标签正确；非 B 站 tab 时显示 `打开哔哩哔哩网页后生效`、stats/total hidden；真实点击 `switch-banners` → storage.sync 中 `banners:false`，再点回 `true`；`prefers-color-scheme: dark` 截图与亮色均正常。`chrome.action.openPopup()` 可从 SW 调用成功（CDP target 列表出现第二个 popup target），但 Playwright 的 `context.pages()` 不暴露该 action popup 页面，故 action popup 的 ready 状态在本机由 QA 的 E2E 验证；本实现的 jsdom popup 已覆盖 ready 渲染与所有状态。
+
+复现命令（自测脚本为临时文件，不在交付目录）：
+- `node --check extension/content/rules.js` 等 5 个 JS 文件；
+- `node %TEMP%\biliclean-research\selftest-content.cjs`（66 assertions）；
+- `node %TEMP%\biliclean-research\selftest-popup.cjs`（65 assertions）；
+- `node %TEMP%\biliclean-research\selftest-scope.cjs`；
+- `node %TEMP%\biliclean-research\e2e-full.cjs`（Edge persistent context，live 页面）。
+
+### 9.1 v1.0.1 首页网格错位修复验证（2026-12-26）
+
+**修复前复现（live Edge 159 headless，1280×800，未登录 `https://www.bilibili.com/`，加载当前扩展）**：
+
+- 约 0.5s 时 `.recommended-container_floor-aside .container.is-version8` 的直接可见子项已混合：4 个 `.feed-card`（我们归零 margin-top），紧接着 3 个 `.feed-card`（top 412，高 250，mt 0）与 1 个 `.bili-video-card`（top 434，mt 22）——同排顶边差 22px；后续行是 `.bili-video-card` / `.load-more-anchor`（mt 22）。1.3s 时同样的 22px 错位仍在（`.bili-feed-card` 出现在低位卡的位置），与 lead 的 live 复现一致；这也是“刷新几次偶发恢复”的原因——若初始快照全是 `.feed-card`，v1.0.0 的旧选择器恰好够用。
+- 根因：B 站 `.recommended-container_floor-aside .container > *:nth-of-type(n+6)`（margin-top 40px）/`n+13`（22px）仍作用于隐藏轮播后的直接子项，而 v1.0.0 补偿规则只覆盖了 `> .feed-card`。同时旧 JS 的 `hasDirectChildClass(feed,'feed-card')` 门槛在 direct children 不再含 `.feed-card` 时也会漏加 `data-biliclean-feed-fixed`。
+
+**修复后验证脚本**：`node %TEMP%\biliclean-research\verify-layout.cjs`（Edge persistent context + unpacked `extension/`，live 首页；采样条件为 grid 已激活、direct children ≥4 且 `data-biliclean-feed-fixed` 存在；每次采样都断言：每行 top 差 ≤1px、相邻行距 = 20px、每行无重复列、所有可见 direct children 的 computed margin-top = 0、`data-biliclean-feed-fixed` 存在、`.recommended-swipe` 隐藏）。
+
+| 断点 | 列数 | 采样数（每 250ms，6s） | 行数 / 可见项 | 混合类型非 `.feed-card` 项 | 结果 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 1140 / 1200 / 1280 / 1366 / 1399 | 4（grid 列宽 240/255/275/280/280px） | 各 23 | 各 7 行 / 26 项 | 各 19 | 0 个采样有问题；行距 20px |
+| 1400 / 1440 / 1600 | 5（grid 列宽 240/248/248px） | 各 23 | 各 7 行 / 35 项 | 各 25 | 0 个采样有问题；行距 20px |
+
+- 所有 8 个宽度都实测出现 `feed-card | bili-feed-card | bili-video-card | load-more-anchor` 混合直接子项；全部通过。top 首行 164（1140–1366）或 174（1399+，B 站自己的 header 高度变化）。
+- 重复刷新：1280×800 连续 4 次 reload，每次从 grid 激活起每 200ms 采样 5s（各 24 samples），均 `bad=0`、`mixed=true`。
+- 延迟插入/滚动加载：1280×800 向下滚动 4 次（每次 1200px、等待 1.4s），可见 direct children 35 → 44 → 53 → 62，行数 9 → 11 → 14 → 16，每次均对齐、行距 20px、margin-top 全 0；混合子项仍为 `.feed-card` / `.bili-feed-card` / `.bili-video-card` / `.load-more-anchor`。
+- 动态改宽度（同一页面不刷新）：`verify-resize.cjs` 依次 `1280 → 1440 → 1140 → 1399 → 1400 → 1600 → 1200 → 1280`，每次等 0.9s 与 1.8s 两次审计；4/5 列切换（列宽 240/248/255/275/280px）后均 `ok=true`、行距 20px、全部可见 direct children margin-top=0、`data-biliclean-feed-fixed` 保持存在。`resize` 监听 + 通用属性 CSS 均无需重新加属性。
+- 开关恢复：通过 SW `chrome.storage.sync.set` 把 `banners:false` → `data-biliclean-feed-fixed` 为 false、`.recommended-swipe` 可见、76 个可见 direct children 恢复非零 margin-top（B 站原值）；`banners:true` → 属性恢复且全部行对齐；`enabled:false` → 属性和轮播隐藏属性都移除（页面恢复），`enabled:true` → 对齐重新生效。
+- 版本 & 回归：`manifest.version`、`BiliCleanRules.VERSION`、popup 静态文本与 `renderVersion` fallback 全部 1.0.1；`node --check` 5 个 JS 通过；jsdom 内容脚本 66 断言、popup 65 断言、banner 范围用例全过；v1.0.1 改后重新完整跑 `e2e-full.cjs`（live 首页/搜索/视频页 + 真 popup 页 + 总开关热更新 + 角标）通过（搜索广告实时变化：该轮 total 5 = promoVideos 1 + courseCards 4，badge 5；视频页该轮 4 个 pageAds，badge 4）。QA 的自测若把版本 1.0.0 写死，需要 QA 侧更新为 1.0.1（tests/ 由 QA 所有，builder 不修改）。
+
+## 10. 已知限制 / 残余风险
+
+1. **依赖 B 站 class 名**：改版后某些广告会漏掉（fail-open），不会错误隐藏不认识的布局；需要按新 DOM 更新 `rules.js` 选择器。本次 live 证据是 2026-12-26 未登录的首页/搜索/普通视频页；登录态、动态信息流、番剧页、活动页的广告形态未逐一实测。
+2. **动态页**：没有可用的未登录动态页快照；通用 `.bili-video-card`/`.bili-dyn-card-video` 等带明确广告徽标或投放链接的卡片会按 `promoVideos` 处理（有 `.bili-dyn-list__item` 时隐藏整条，否则隐藏卡片本身，计数与 `[data-biliclean-hidden]` 一致）。不保证覆盖动态页所有非卡片形态的推广（如独立商品/直播推广）。按 QA 约定“保守不处理允许，但计数须一致”。
+3. **`.activity-card` 不隐藏**：搜索页独立课程活动区（含 cheese/play 的推荐位）不视为 `.bili-video-card` 商品卡，未纳入 `courseCards`；`courseCards` 只处理搜索结果网格里的付费课程商品卡。用户主动搜课时可关掉该开关。
+4. **计数含义**：计数是“当前被隐藏的最外层 DOM 目标数”，不是视觉广告位数。B 站有些懒加载/预创建槽位（如多张空 `.floor-single-card`、两个 `palette-button-adcard` 节点其中一个初始 `display:none`）在 DOM 中已经存在，隐藏时会被计入；空 `#slide_ad` 这类 0 高广告槽也会计 1。嵌套只计最外层。关闭某个分类后，原被它覆盖的混合目标可能重新归到另一个开启分类（总隐藏效果不变、分类数字迁移）。
+5. **popup 的 URL 可见性**：只申请 `storage`（无 `tabs`/host_permissions），真实 Chrome 的 `tab.url` 对普通 tab 不可见，因此 content 不可达且 URL 未知时只能给出兼顾非 B 站与“已打开 B 站但未刷新”的合并提示；用 known URL 的精确区分只在测试/具备 host 权限时生效。无法自动刷新页面（也没有 scripting/tabs reload）；提示用户手动刷新。
+6. **`.vui_carousel` 等通用类名只在首页上下文命中**；非首页的其它轮播（即便它们也是推广位）不会被 `banners` 处理，这是为避免误伤。
+7. **布局补偿是经验值**：header 64px 来自当前桌面样式，并通过 `getBoundingClientRect` 动态测量；如果 B 站大改导航高度/结构，`--biliclean-header-offset` 变量或 `.container.is-version8[data-biliclean-feed-fixed] > * { margin-top: 0 }` 规则可能不匹配（例如改为不在直接子级上加 margin、或换用新的网格容器 class），出现间距不完美但不隐藏内容；届时需要更新 `content.css` / `applyLayoutHints`。v1.0.1 的通用直接子项规则已覆盖当前所有已知卡片类型与任意列数，不处理手机窄屏。
+8. **只做 DOM 隐藏**：不拦截广告请求，广告资源仍可能下载；不处理视频内嵌/口播/UP 主商单；不修改播放器。
+9. **B 站反广告检测**：实时首页的 `.recommended-swipe` 里曾出现“该内容被 AdBlock 类插件屏蔽…”之类占位文本；隐藏 `.recommended-swipe` 时一并不可见，但 B 站可能针对隐藏做其它提示或布局变化，未做对抗/绕过。
+10. **浏览器范围**：只面向桌面 Chromium 120+ Chrome/Edge；Firefox/Safari 未测。`world:"MAIN"` 需要 Chrome 111+。HTTP 匹配仅为本地 fixture 支持，不代表产品支持 B 站 HTTP 旧端。
+11. **自动角标对账**：service worker 在 `tabs.onUpdated complete` 发 `GET_STATUS` 对账，在 B 站搜索页多次 loading 的场景中修复了角标为空的竞态；如页面在 complete 之后才懒加载广告，仍由 `BILICLEAN_COUNT` 消息更新。角标上限显示 999+。
+12. **测试边界**：builder 自测使用 jsdom（合成真实结构夹具）与 live Edge E2E；独立验收用例、夹具和 QA 报告由 QA 负责（`tests/`、`docs/QA-REPORT.md`）。真实 action popup 的 ready 状态在本机未由 builder 的 Playwright 获取（CDP 能看到 target，但 `context.pages()` 未暴露），由 QA 的 CDP E2E 独立验证。

@@ -1,0 +1,30 @@
+# Test dependencies (reinstall with: cd tests && npm install)
+tests/node_modules/
+
+# Exploratory test output; only the curated evidence files below are committed.
+tests/artifacts/*
+!tests/artifacts/last-run-unit.tap
+!tests/artifacts/last-run-e2e.tap
+!tests/artifacts/e2e/
+tests/artifacts/e2e/*
+!tests/artifacts/e2e/home-after.png
+!tests/artifacts/e2e/search-after.png
+!tests/artifacts/e2e/video-after.png
+!tests/artifacts/e2e/popup-light.png
+!tests/artifacts/e2e/popup-dark.png
+!tests/artifacts/e2e/popup-focus.png
+
+# Local unpacked installation / preview extraction; not part of the source tree
+/dist/BiliClean-v1.0.0/
+/dist/BiliClean-v1.0.1/
+
+# Unrelated local scratch data
+/scratch/
+/VK-1/
+/%SystemDrive%/
+
+# Local tooling / OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp

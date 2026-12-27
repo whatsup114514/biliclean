@@ -1,0 +1,32 @@
+/* BiliClean · 哔哩净化 v1.0.1 — hiding + small layout compensations.
+ * Everything is driven by attributes set from content.js, so switching a
+ * category off removes the attribute and restores the page exactly. */
+
+[data-biliclean-hidden] {
+  display: none !important;
+}
+
+/* The homepage banner normally sits behind a transparent top navbar (white
+ * logo / links). Once it is collapsed the page beneath is white, so keep the
+ * navbar readable with a dark brand bar while the page is at the top. After
+ * scrolling Bilibili adds `.bili-header--slide-down` and its own white fixed
+ * bar + dark text take over again. */
+.bili-header[data-biliclean-banner-collapsed] {
+  padding-top: var(--biliclean-header-offset, 64px) !important;
+}
+
+.bili-header[data-biliclean-banner-collapsed]:not(.bili-header--slide-down) > .bili-header__bar {
+  background: linear-gradient(90deg, #1c2438 0%, #24365a 52%, #352d54 100%) !important;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.07) !important;
+}
+
+/* Hiding the home carousel reflows the feed grid. Bilibili's own nth-of-type
+ * margins (40px / 22px) were written for the old carousel layout, and its
+ * direct grid children are not always .feed-card: later renders mix
+ * .feed-card, .bili-feed-card, .bili-video-card and .load-more-anchor.
+ * Zero the top margin of EVERY direct child only while the carousel is
+ * actually hidden, so every row starts at one top edge and the grid gap stays
+ * uniform (v1.0.1 fix; the .feed-card-only rule missed mixed children). */
+.container.is-version8[data-biliclean-feed-fixed] > * {
+  margin-top: 0 !important;
+}

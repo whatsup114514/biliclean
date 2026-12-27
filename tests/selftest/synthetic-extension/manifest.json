@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "BiliClean Harness Probe (test-only)",
+  "version": "0.0.1",
+  "description": "Synthetic extension used solely to self-test the QA browser harness.",
+  "permissions": ["storage"],
+  "background": { "service_worker": "sw.js" },
+  "action": { "default_popup": "popup.html", "default_title": "BiliClean Harness Probe" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.bilibili.com/*", "https://search.bilibili.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

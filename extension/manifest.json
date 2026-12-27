@@ -1,0 +1,63 @@
+{
+  "manifest_version": 3,
+  "name": "BiliClean · 哔哩净化",
+  "short_name": "BiliClean",
+  "version": "1.0.1",
+  "description": "隐藏哔哩哔哩网页版中的商业广告与明确推广位，保留正常视频和原有页面功能。",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "storage"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "BiliClean · 哔哩净化",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.bilibili.com/*",
+        "https://bilibili.com/*",
+        "http://*.bilibili.com/*",
+        "http://bilibili.com/*"
+      ],
+      "js": [
+        "content/rules.js",
+        "content/content.js"
+      ],
+      "css": [
+        "content/content.css"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://*.bilibili.com/*",
+        "https://bilibili.com/*",
+        "http://*.bilibili.com/*",
+        "http://bilibili.com/*"
+      ],
+      "js": [
+        "content/page-hook.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": false
+    }
+  ]
+}

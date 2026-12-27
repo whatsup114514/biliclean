@@ -1,0 +1,15 @@
+﻿import { createJsdomBrowser } from '../helpers/jsdom-browser.mjs';
+import { fileURLToPath } from 'node:url';
+const ext = fileURLToPath(new URL('./synthetic-extension/', import.meta.url));
+const browser = await createJsdomBrowser({ extensionDir: ext });
+const page = await browser.openContentPage({ html: '<!doctype html><html><head><title>x</title></head><body><div class="probe-ad">AD</div></body></html>', url: 'https://www.bilibili.com/' });
+const popup = await browser.openPopup();
+await new Promise(r=>setTimeout(r,200));
+console.log('text', popup.document.body.innerText);
+const m = popup.document.querySelector('[data-testid=master-switch]');
+console.log('before', m.checked, JSON.stringify(browser.fake.storageData.sync));
+m.click();
+await new Promise(r=>setTimeout(r,200));
+console.log('after checked', m.checked, 'storage', JSON.stringify(browser.fake.storageData.sync), 'errs', popup.errors.map(e=>e.stack||e.message), 'console', popup.consoleErrors, 'warn', popup.warnings);
+console.log('fb errors', browser.fake.errors.map(e=>e.stack||e.message));
+console.log('messages', JSON.stringify(browser.fake.messages));

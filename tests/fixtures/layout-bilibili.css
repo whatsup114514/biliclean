@@ -1,0 +1,153 @@
+/*
+ * BiliClean QA — v1.0.1 feed layout regression fixture styles.
+ *
+ * The grid/breakpoint/nth-of-type rules below are copied from the public
+ * Bilibili homepage stylesheet observed live on 2026-12-26 (unauthenticated,
+ * 1280/1440 viewport):
+ *   .recommended-container_floor-aside .container { display:grid; grid-gap:20px; }
+ *   <1400px: 4 columns; >*:nth-of-type(n+6){margin-top:40px};
+ *            .is-version8>*:nth-of-type(n+13){margin-top:22px};
+ *            .feed-card:nth-of-type(n+9){display:none}
+ *   >=1400px: 5 columns; >*:nth-of-type(5/6/7){margin-top:0};
+ *            >*:nth-of-type(n+8){margin-top:40px};
+ *            .is-version8>*:nth-of-type(n+13){margin-top:24px};
+ *            .feed-card:nth-of-type(n+12){display:none}
+ *
+ * Only layout/geometry is modelled here; content is synthetic.  Card heights are
+ * normalised to 228px so "same row => exactly same top" and "row gap => 20px"
+ * are unambiguous after the extension zeroes Bilibili's nth-of-type margins.
+ */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif;
+  color: #18191c;
+  background: #fff;
+  font-size: 14px;
+}
+.qa-page-title { margin: 0; padding: 14px 60px 0; font-size: 16px; font-weight: 600; color: #61666d; }
+
+/* The outer wrapper in the real home page is exactly this pair of classes. */
+.recommended-container_floor-aside { padding: 16px 60px 60px; }
+.recommended-container_floor-aside .container {
+  display: grid;
+  position: relative;
+  width: 100%;
+  gap: 20px; /* Bilibili: grid-gap:20px */
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* The grid item types that appear as direct children after hydration. */
+.recommended-container_floor-aside .container > .feed-card,
+.recommended-container_floor-aside .container > .bili-feed-card,
+.recommended-container_floor-aside .container > .bili-video-card,
+.recommended-container_floor-aside .container > .load-more-anchor,
+.recommended-container_floor-aside .container > .floor-single-card {
+  display: block;
+  min-width: 0;
+  height: 228px;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid #e3e5e7;
+  background: #f7f8fa;
+}
+.recommended-container_floor-aside .container > .bili-video-card { background: #f2f7ff; border-color: #d5e4ff; }
+.recommended-container_floor-aside .container > .load-more-anchor { background: #f5f2ff; border-color: #e0d7ff; display: flex; align-items: center; justify-content: center; color: #6b5bb5; }
+.recommended-container_floor-aside .container > .floor-single-card { background: #fff8e8; border-color: #ffe2a8; display: flex; align-items: center; justify-content: center; color: #9b6a00; }
+.recommended-container_floor-aside .container > .feed-card,
+.recommended-container_floor-aside .container > .bili-feed-card { padding: 0; background: #fff; }
+.feed-card .bili-video-card,
+.bili-feed-card .bili-video-card {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  padding: 8px;
+  overflow: hidden;
+}
+.qa-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 112px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #e5e9ef, #c9d3df);
+  color: #52606d;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+.bili-video-card__info--tit { margin: 2px 0 0; font-size: 12px; line-height: 1.4; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qa-card-label { padding: 6px 10px; font-size: 12px; color: #61666d; }
+.load-more-anchor .qa-card-label, .floor-single-card .qa-card-label { padding: 0 10px; text-align: center; }
+
+/* The 2x2 swiper tile: verified in the live 1280/1440 page (570x475 / 516x449). */
+.recommended-container_floor-aside .container > .recommended-swipe {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-column: span 2;
+  grid-row: span 2;
+  gap: 20px;
+  min-width: 0;
+  overflow: hidden;
+}
+.recommended-swipe-core { display: contents; }
+.recommended-swipe .swipe-card {
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: linear-gradient(150deg, #eaf4ff, #cfe4ff);
+  color: #35516d;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ---- Bilibili breakpoint rules (copied values, grouped like the live CSS) ---- */
+@media (max-width: 1139.9px) {
+  .recommended-container_floor-aside .container { grid-template-columns: repeat(4, 1fr); }
+  .recommended-container_floor-aside .container > *:nth-of-type(n+6) { margin-top: 40px; }
+  .recommended-container_floor-aside .container.is-version8 > *:nth-of-type(n+13) { margin-top: 22px; }
+  .recommended-container_floor-aside .container .feed-card:nth-of-type(n+9) { display: none; }
+}
+@media (min-width: 1140px) and (max-width: 1299.9px) {
+  .recommended-container_floor-aside .container { grid-template-columns: repeat(4, 1fr); }
+  .recommended-container_floor-aside .container > *:nth-of-type(n+6) { margin-top: 40px; }
+  .recommended-container_floor-aside .container.is-version8 > *:nth-of-type(n+13) { margin-top: 22px; }
+  .recommended-container_floor-aside .container .feed-card:nth-of-type(n+9) { display: none; }
+}
+@media (min-width: 1300px) and (max-width: 1399.9px) {
+  .recommended-container_floor-aside .container { grid-template-columns: repeat(4, 1fr); }
+  .recommended-container_floor-aside .container > *:nth-of-type(n+6) { margin-top: 40px; }
+  .recommended-container_floor-aside .container.is-version8 > *:nth-of-type(n+13) { margin-top: 22px; }
+  .recommended-container_floor-aside .container .feed-card:nth-of-type(n+9) { display: none; }
+}
+@media (min-width: 1400px) and (max-width: 1559.9px) {
+  .recommended-container_floor-aside .container { grid-template-columns: repeat(5, 1fr); }
+  .recommended-container_floor-aside .container > *:nth-of-type(5),
+  .recommended-container_floor-aside .container > *:nth-of-type(6),
+  .recommended-container_floor-aside .container > *:nth-of-type(7) { margin-top: 0; }
+  .recommended-container_floor-aside .container > *:nth-of-type(n+8) { margin-top: 40px; }
+  .recommended-container_floor-aside .container.is-version8 > *:nth-of-type(n+13) { margin-top: 24px; }
+  .recommended-container_floor-aside .container .feed-card:nth-of-type(n+12) { display: none; }
+}
+@media (min-width: 1560px) and (max-width: 2059.9px) {
+  .recommended-container_floor-aside .container { grid-template-columns: repeat(5, 1fr); }
+  .recommended-container_floor-aside .container > *:nth-of-type(5),
+  .recommended-container_floor-aside .container > *:nth-of-type(6),
+  .recommended-container_floor-aside .container > *:nth-of-type(7) { margin-top: 0; }
+  .recommended-container_floor-aside .container > *:nth-of-type(n+8) { margin-top: 40px; }
+  .recommended-container_floor-aside .container.is-version8 > *:nth-of-type(n+13) { margin-top: 24px; }
+  .recommended-container_floor-aside .container .feed-card:nth-of-type(n+12) { display: none; }
+}
+@media (min-width: 2060px) {
+  .recommended-container_floor-aside .container { grid-template-columns: repeat(5, 1fr); }
+  .recommended-container_floor-aside .container > *:nth-of-type(5),
+  .recommended-container_floor-aside .container > *:nth-of-type(6),
+  .recommended-container_floor-aside .container > *:nth-of-type(7) { margin-top: 0; }
+  .recommended-container_floor-aside .container > *:nth-of-type(n+8) { margin-top: 40px; }
+  .recommended-container_floor-aside .container.is-version8 > *:nth-of-type(n+13) { margin-top: 24px; }
+  .recommended-container_floor-aside .container .feed-card:nth-of-type(n+12) { display: none; }
+}

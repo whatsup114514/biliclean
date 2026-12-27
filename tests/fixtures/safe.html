@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>非哔哩哔哩网站 · 内容脚本不应注入</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 24px; }
+    .ad-report, .bili-video-card, .recommended-swipe { border: 1px solid #ccc; padding: 12px; margin: 10px 0; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Example Site（与哔哩哔哩无关）</h1>
+  <p>下面的类名故意与哔哩哔哩相同：content_scripts 的匹配范围必须限定在 bilibili 域名，因此它们都应保持可见。</p>
+  <div class="ad-report strip-ad left-banner" id="safe-ad-report">安全页 · 同名的广告类元素（应保持可见）</div>
+  <div class="recommended-swipe" id="safe-recommended-swipe">安全页 · 同名的轮播元素（应保持可见）</div>
+  <div class="bili-video-card" id="safe-video-card">
+    <div class="bili-video-card__stats--ad"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M2 2h12v12H2z"></path></svg></div>
+    <h3 class="bili-video-card__info--tit">安全页 · 同名的视频卡（应保持可见）</h3>
+    <a href="https://www.bilibili.com/video/BV1Safe000000">站外页面上的链接</a>
+  </div>
+  <div class="feed-card"><div class="bili-feed-card"><div class="bili-video-card is-rcmd"><div class="bili-video-card__info--ad">广告</div><h3>安全页 · feed 广告结构（应保持可见）</h3></div></div></div>
+</body>
+</html>

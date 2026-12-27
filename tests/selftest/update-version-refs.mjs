@@ -1,0 +1,17 @@
+﻿import fs from 'node:fs';
+let p='unit/deliverables.test.mjs'; let t=fs.readFileSync(p,'utf8');
+t=t.replace("import { WORKSPACE } from '../helpers/extension-files.mjs';", "import { WORKSPACE, EXPECTED_VERSION, EXPECTED_ZIP_NAME } from '../helpers/extension-files.mjs';");
+t=t.replace("let newestZip = null;\nif (zipFiles().length) {\n  newestZip = zipFiles().sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];\n}", "const expectedZip = path.join(DIST_DIR, EXPECTED_ZIP_NAME);");
+t=t.split('newestZip').join('expectedZip');
+t=t.replace("{ skip: expectedZip ? false : 'no dist/*.zip delivered yet' }", "{ skip: fs.existsSync(expectedZip) ? false : `dist/${EXPECTED_ZIP_NAME} not delivered yet` }");
+t=t.replace("assert.equal(manifest.version, '1.0.0');", "assert.equal(manifest.version, EXPECTED_VERSION);");
+fs.writeFileSync(p,t);
+p='unit/static.test.mjs'; t=fs.readFileSync(p,'utf8');
+t=t.replace("import { EXTENSION_DIR, extensionAvailable, readExtension } from '../helpers/extension-files.mjs';", "import { EXTENSION_DIR, EXPECTED_VERSION, extensionAvailable, readExtension } from '../helpers/extension-files.mjs';");
+t=t.replace("assert.equal(m.version, '1.0.0');", "assert.equal(m.version, EXPECTED_VERSION);");
+fs.writeFileSync(p,t);
+p='e2e/real-browser.test.mjs'; t=fs.readFileSync(p,'utf8');
+t=t.replace("  EXTENSION_DIR,\n  readExtension,", "  EXTENSION_DIR,\n  EXPECTED_VERSION,\n  readExtension,");
+t=t.replace("assert.match(manifest.version, /^1\\.0\\.0$/);", "assert.equal(manifest.version, EXPECTED_VERSION);");
+fs.writeFileSync(p,t);
+console.log('updated version references');

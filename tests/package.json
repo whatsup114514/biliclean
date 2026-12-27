@@ -1,0 +1,21 @@
+{
+  "name": "biliclean-qa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Independent black-box acceptance tests for BiliClean (QA-owned; not part of the extension runtime).",
+  "type": "module",
+  "scripts": {
+    "test": "node run-all.mjs",
+    "test:all": "node run-all.mjs",
+    "test:unit": "node --test --test-concurrency=1 --test-reporter=tap \"unit/*.test.mjs\"",
+    "test:e2e": "node --test --test-concurrency=1 --test-reporter=tap \"e2e/*.test.mjs\"",
+    "test:selftest": "node --test --test-concurrency=1 selftest/harness-selftest.test.mjs",
+    "test:list": "node list-tests.mjs"
+  },
+  "devDependencies": {
+    "acorn": "^8.19.2",
+    "adm-zip": "^0.6.1",
+    "jsdom": "^26.1.0",
+    "playwright-core": "^1.66.1"
+  }
+}
